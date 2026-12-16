@@ -1109,18 +1109,27 @@ function mapSysAt(x,y){if(y>22)return -1;for(let i=0;i<NSYS;i++){const dx=CX-(NS
 function pickSys(i){if(i<0||i*PPS+1>freed+1)return;const f=Math.min(NP,freed+1);sel=sysOf(f)===i?f:i*PPS+1;sfx.pickup();setUI()}
 
 // ------------------------------------------------------------ salto no hiperespaço e fase do canhão
+const FACTIONS=[
+ {name:'VESPAS RUBRAS',spr:FIGHTER,hp:3,spd:1,warn:0.85,shot:['#e83820','#ffb040']},
+ {name:'ARRAIAS AZUIS',spr:withT(paint(28,16,A=>{A.poly([[14,3],[0,9],[3,12],[14,10],[25,12],[28,9]],'#1c4c8c');A.rect(0,8,3,3,'#40e8ff');A.rect(25,8,3,3,'#40e8ff');A.line(14,11,14,15,'#1c4c8c');
+   A.ell(14,8,4,5,'#2c7cdc');A.ell(14,6,2.2,1.8,'!#c8f8ff');A.px(13,5,'!#ffffff');A.ell(14,13,1.5,1,'!#80f0ff')})),hp:3,spd:1.35,warn:0.8,shot:['#2c6cdc','#a8ecff']},
+ {name:'BESOUROS DOURADOS',spr:withT(paint(26,16,A=>{A.rect(8,8,10,2,'#5a4a20');A.ell(5,9,4,5,'#8a6a10');A.ell(21,9,4,5,'#8a6a10');A.ell(4,7,1.5,2,'!#c8a040');A.ell(20,7,1.5,2,'!#c8a040');
+   A.ell(13,8,6,6,'#e0b030');A.line(13,3,13,13,'!#8a6a10');A.ell(11,5,1.5,1.5,'!#fff0a0');A.ell(13,7,2,1.6,'!#ff4040');A.ell(5,14,1.5,1,'!#ffa040');A.ell(21,14,1.5,1,'!#ffa040')})),hp:4,spd:0.8,warn:0.9,shot:['#c89010','#fff0a0']},
+ {name:'ESPECTROS VERDES',spr:withT(paint(26,16,A=>{A.poly([[13,1],[0,14],[7,11],[13,13],[19,11],[26,14]],'#1a2a24');A.line(13,1,0,14,'!#3cdc6a');A.line(13,1,26,14,'!#3cdc6a');
+   A.ell(13,7,1.6,2.5,'!#a0ffb0');A.px(13,5,'!#ffffff');A.ell(13,12,1.5,1,'!#5cff6a')})),hp:3,spd:1.5,warn:0.7,shot:['#20a050','#c0ffc8']}];
+const facOf=k=>FACTIONS[(k-1)%FACTIONS.length];
 let TT=null,hstr=[];const TESTC=(()=>{const m=location.search.match(/canhao=?(\d)?/);return m?clamp(+(m[1]||1),1,4):0})();const TCY=()=>H*0.42;
 function newStreak(any){return{a:Math.random()*6.283,r:any?rnd(3,W*0.55):rnd(2,8),v:rnd(0.7,1.5),c:['#ffffff','#a8ecff','#60a0ff','#c8b8ff'][Math.floor(Math.random()*4)]}}
 function startTurret(k){TT={k,phase:'jump',t:0,warp:0,ax:CX,ay:TCY(),en:[],bolts:[],es:[],killed:0,goal:5+k*2,spawnT:1.2,fireCd:0,lockT:0,lock:null,recoil:0,crack:0,hurt:0};
   hp=S.hp;tfire=false;hstr=[];for(let i=0;i<150;i++)hstr.push(newStreak(true));setState('turret');sfx.warp();setUI()}
 function tEnemyPos(e){const g=Math.min(1,e.z*1.4);return[CX+Math.sin(e.t*e.w1+e.ph)*e.ax*g,TCY()+Math.sin(e.t*e.w2+e.ph*1.3)*e.ay*g-4,Math.max(6,34*e.z)]}
-function spawnTE(){const k=TT.k;TT.en.push({t:0,ph:Math.random()*6.28,w1:rnd(0.45,0.8)+k*0.04,w2:rnd(0.6,1.1)+k*0.05,ax:rnd(60,W*0.36),ay:rnd(22,40),z:0.12,zt:rnd(0.8,1.15),hp:3,flash:0,atk:rnd(1.8,2.8),warn:0,dead:false})}
+function spawnTE(){const k=TT.k,F=facOf(k);TT.en.push({t:0,ph:Math.random()*6.28,w1:(rnd(0.45,0.8)+k*0.03)*F.spd,w2:(rnd(0.6,1.1)+k*0.04)*F.spd,ax:rnd(60,W*0.36),ay:rnd(22,40),z:0.12,zt:rnd(0.8,1.15),hp:F.hp,mhp:F.hp,flash:0,atk:rnd(1.8,2.8),warn:0,dead:false})}
 function turretLose(){if(TT.test){sfx.boom(true);flashT=0.3;hp=S.hp;TT.es=[];TT.hurt=2.2;TT.crack=0;msg={t:2.5,txt:'NAVE DANIFICADA!',col:'#ff6040'};return}lives--;saveProg();sfx.boom(true);flashT=0.3;shake=0.4;
   if(lives<=0){lives=0;fase=Math.min(NP,fase+1);setState('lost');tfire=false;setUI();return}
   hp=S.hp;TT.es=[];TT.hurt=2.2;TT.crack=0;msg={t:2.5,txt:'NAVE DANIFICADA! -1 VIDA',col:'#ff6040'}}
 function updateTurret(dt){const T=TT;if(!T)return;T.t+=dt;
-  if(T.phase==='jump'){T.warp=clamp((T.t-0.6)/1.6,0,1);if(T.t>0.6&&T.t<0.7)flashT=0.12;if(T.t>2.4){T.phase='fight';T.t=0;msg={t:2.6,txt:'CAÇAS NA NOSSA COLA!',col:'#ff6040'};sfx.sting();setUI()}}
-  else if(T.phase==='exit'){T.warp=clamp(1-(T.t-0.8)/1.4,0,1);if(T.t>2.2&&T.t<2.3)flashT=0.3;if(T.t>2.8){if(T.test){startTurret(T.k);TT.test=1;return}TT=null;sysIntro=true;sel=Math.min(NP,freed+1);setState('map');setUI();return}}
+  if(T.phase==='jump'){T.warp=clamp((T.t-0.6)/1.6,0,1);if(T.t>0.6&&T.t<0.7)flashT=0.12;if(T.t>2.4){T.phase='fight';T.t=0;msg={t:2.8,txt:facOf(T.k).name+' NA NOSSA COLA!',col:facOf(T.k).shot[1]};sfx.sting();setUI()}}
+  else if(T.phase==='exit'){T.warp=clamp(1-(T.t-0.8)/1.4,0,1);if(T.t>2.2&&T.t<2.3)flashT=0.3;if(T.t>2.8){if(T.test){startTurret(T.k%4+1);TT.test=1;return}TT=null;sysIntro=true;sel=Math.min(NP,freed+1);setState('map');setUI();return}}
   const sp=20+T.warp*300;for(const s of hstr){s.r+=s.v*dt*sp*(0.25+s.r/W);if(s.r>W*0.75)Object.assign(s,newStreak(false))}
   if(T.hurt>0)T.hurt-=dt;if(T.recoil>0)T.recoil-=dt;
   if(T.phase!=='fight'){T.bolts=[];return}
@@ -1145,7 +1154,7 @@ function updateTurret(dt){const T=TT;if(!T)return;T.t+=dt;
   for(const e of T.en){e.t+=dt;if(e.flash>0)e.flash-=dt;e.z+=((e.zt+Math.sin(e.t*0.7)*0.22)-e.z)*Math.min(1,dt*0.9);
     if(e.z<0.5||T.hurt>0)continue;
     if(e.warn>0){e.warn-=dt;if(e.warn<=0){const[x,y]=tEnemyPos(e);T.es.push({x0:x,y0:y,tx:CX+rnd(-W*0.25,W*0.25),ty:H*0.55+rnd(-20,20),t:0,dur:0.75});sfx.enemy();e.atk=rnd(2.4,3.6)-T.k*0.2}}
-    else{e.atk-=dt;if(e.atk<=0){e.warn=0.85;sfx.weak()}}}
+    else{e.atk-=dt;if(e.atk<=0){e.warn=facOf(T.k).warn;sfx.weak()}}}
   for(const s of T.es){s.t+=dt;if(s.t>=s.dur&&!s.done){s.done=true;hp-=S.hp*(0.08+T.k*0.012);T.crack=Math.min(3,T.crack+1);shake=0.3;flashRed=0.25;sfx.hurt();burst(s.tx,s.ty,18,['#fff','#ff8a1c','#e83820'],70,0.5,2);if(hp<=0){hp=0;turretLose();return}}}
   T.es=T.es.filter(s=>!s.done);
   if(T.killed>=T.goal&&!T.en.length&&!T.es.length){T.phase='exit';T.t=0;score+=3000;msg={t:2.6,txt:'ESCAPAMOS! +3000',col:'#5cff6a'};sfx.fanfare();tfire=false;setUI()}}
@@ -1156,11 +1165,11 @@ function drawTurret(){const T=TT;if(!T)return;const cy=TCY();
   ctx.lineWidth=1;for(const s of hstr){const r2=s.r*(1.02+T.warp*0.45)+1;const ca=Math.cos(s.a),sa=Math.sin(s.a);ctx.strokeStyle=s.c;ctx.globalAlpha=clamp(s.r/(W*0.2),0.15,1);
     ctx.beginPath();ctx.moveTo(Math.round(CX+ca*s.r)+0.5,Math.round(cy+sa*s.r*0.62)+0.5);ctx.lineTo(Math.round(CX+ca*r2)+0.5,Math.round(cy+sa*r2*0.62)+0.5);ctx.stroke()}ctx.globalAlpha=1;
   // inimigos (mais longe primeiro)
-  for(const e of T.en.slice().sort((a,b)=>a.z-b.z)){const[x,y,sz]=tEnemyPos(e);drawSpr(e.flash>0?FIGHTER.f:FIGHTER.n,x,y,sz,1,Math.sin(e.t*e.w1+e.ph)*0.35);
+  for(const e of T.en.slice().sort((a,b)=>a.z-b.z)){const[x,y,sz]=tEnemyPos(e);drawSpr(e.flash>0?facOf(T.k).spr.f:facOf(T.k).spr.n,x,y,sz,1,Math.sin(e.t*e.w1+e.ph)*0.35);
     if(e.warn>0&&Math.floor(e.warn*10)%2){pxRing(x,y,sz*0.6+3,'#ff3030');text('!',x,y-sz*0.5-10,'#ff3030',1,'center')}
-    if(e.hp<3){const bw=Math.round(sz*0.6);ctx.fillStyle='#000';ctx.fillRect(Math.round(x-bw/2)-1,Math.round(y+sz*0.4)-1,bw+2,4);ctx.fillStyle='#ff4060';ctx.fillRect(Math.round(x-bw/2),Math.round(y+sz*0.4),Math.round(bw*e.hp/3),2)}}
+    if(e.hp<e.mhp){const bw=Math.round(sz*0.6);ctx.fillStyle='#000';ctx.fillRect(Math.round(x-bw/2)-1,Math.round(y+sz*0.4)-1,bw+2,4);ctx.fillStyle='#ff4060';ctx.fillRect(Math.round(x-bw/2),Math.round(y+sz*0.4),Math.round(bw*e.hp/e.mhp),2)}}
   // tiros inimigos vindo para a tela
-  for(const s of T.es){const k=s.t/s.dur,x=s.x0+(s.tx-s.x0)*k*k,y=s.y0+(s.ty-s.y0)*k*k,r=1.5+k*k*16;pxDisc(x,y,r+1,'#e83820');pxDisc(x,y,r*0.6,'#ffb040');pxDisc(x,y,r*0.25,'#fff')}
+  for(const s of T.es){const k=s.t/s.dur,x=s.x0+(s.tx-s.x0)*k*k,y=s.y0+(s.ty-s.y0)*k*k,r=1.5+k*k*16;const SC=facOf(T.k).shot;pxDisc(x,y,r+1,SC[0]);pxDisc(x,y,r*0.6,SC[1]);pxDisc(x,y,r*0.25,'#fff')}
   // raios do canhão
   for(const b of T.bolts){const k=b.t/0.13;const x1=b.x0+(b.tx-b.x0)*k,y1=b.y0+(b.ty-b.y0)*k,k0=Math.max(0,k-0.35),x0=b.x0+(b.tx-b.x0)*k0,y0=b.y0+(b.ty-b.y0)*k0;
     ctx.strokeStyle='#ff4fd8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}
@@ -1190,7 +1199,7 @@ function drawCockpit(T){const m1='#14122a',m2='#24223e',m3='#3a3860',hl='#5c5a8a
   const L=T.lock&&T.lockT>=0.15;pxRing(rx,ry,R,L?'#5cff6a':'#2c8a5a');
   for(const e of T.en){const[x,y]=tEnemyPos(e);let dx=(x-T.ax)/W*R*2.2,dy=(y-T.ay)/H*R*2.2;const d=Math.hypot(dx,dy);if(d>R-1){dx*=(R-1)/d;dy*=(R-1)/d}ctx.fillStyle=e.warn>0?'#ff4040':'#5cff6a';ctx.fillRect(Math.round(rx+dx)-1,Math.round(ry+dy)-1,2,2)}
   // caças derrubados (no painel, à direita)
-  const n=T.goal,iw=15,x0=Math.round(W*0.6);for(let i=0;i<n;i++){const x=x0+(i%7)*iw,y=by+5+Math.floor(i/7)*13;if(i<T.killed){ctx.drawImage(FIGHTER.n,x,y,13,8);ctx.fillStyle='#ffe03c';ctx.fillRect(x+1,y+9,11,1)}else{ctx.globalAlpha=0.35;ctx.drawImage(FIGHTER.n,x,y,13,8);ctx.globalAlpha=1}}
+  const n=T.goal,iw=15,x0=Math.round(W*0.6);for(let i=0;i<n;i++){const x=x0+(i%7)*iw,y=by+5+Math.floor(i/7)*13;const FS=facOf(T.k).spr.n;if(i<T.killed){ctx.drawImage(FS,x,y,13,8);ctx.fillStyle='#ffe03c';ctx.fillRect(x+1,y+9,11,1)}else{ctx.globalAlpha=0.35;ctx.drawImage(FS,x,y,13,8);ctx.globalAlpha=1}}
   // luzinhas à esquerda
   for(let i=0;i<5;i++){ctx.fillStyle=Math.floor(stateT*3+i*1.7)%3?['#5cff6a','#ffe03c','#40e8ff','#ff4fd8','#5cff6a'][i]:'#1c1830';ctx.fillRect(Math.round(W*0.22)+i*7,by+8,4,3)}
 }

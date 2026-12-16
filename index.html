@@ -414,17 +414,28 @@ function toggleSound(){soundOn=!soundOn;store.set('pe_sound',soundOn);if(MUS.gai
 const NOTE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};const nm=s=>{const m=s.match(/^([A-G])(#|b)?(\d)$/);return 12*(+m[3]+1)+NOTE[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)};
 const MUS={on:false,gain:null,timer:null,t0:0,idx:0,loop:0};
 const MSONG=(()=>{const bars=[
-  // A — tema heroico
-  ['C4:.5 E4:.5 G4:.5 C5:.5 E5:2','C'],['D5:.75 C5:.25 D5:1 G4:2','G'],['A4:.5 C5:.5 F5:1.5 E5:.5 D5:1','F'],['C5:.5 B4:.5 C5:3','C'],
-  // B — tensão em lá menor
-  ['A4:1 E5:1.5 D5:.5','Am'],['C5:.5 B4:.5 A4:1 E4:2','E'],['F4:.5 A4:.5 C5:.5 F5:.5 E5:1 D5:1','F'],['B4:.5 D5:.5 G5:3','G'],
-  // A' — tema na oitava de cima, com tudo
-  ['C5:.5 E5:.5 G5:.5 C6:.5 E6:2','C'],['D6:.75 C6:.25 B5:1 G5:2','G'],['A5:.5 G5:.5 F5:1.5 E5:.5 D5:1','F'],['C6:4','C']];
-  const CH={C:[48,52,55],G:[43,50,55],F:[41,48,53],Am:[45,48,52],E:[40,47,52]};
-  const ev=[];let beat=0;bars.forEach(([m,c],bi)=>{let b=beat;for(const tk of m.split(' ')){const[n,d]=tk.split(':');ev.push({t:b,k:'mel',n:nm(n),d:parseFloat(d)});b+=parseFloat(d)}
-    const ch=CH[c];ev.push({t:beat,k:'pad',ch,d:4});ev.push({t:beat,k:'bass',n:ch[0]-12,d:2});ev.push({t:beat+2,k:'bass',n:ch[0]-12+(bi%2?7:0),d:2});
-    ev.push({t:beat,k:'timp',n:ch[0]-12});if(bi===7)for(let r=0;r<8;r++)ev.push({t:beat+2+r*0.25,k:'roll'});if(bi===8||bi===11)ev.push({t:beat,k:'cym'});beat+=4});
-  return{ev,len:beat,spb:60/100}})();
+  // A — tema cantável, piano sozinho com a mão esquerda em arpejos
+  ['G4:.5 C5:1 D5:.5 E5:1.5 G5:.5','C'],['A5:1 G5:.5 E5:.5 C5:2','Am'],['D5:.5 E5:.5 F5:1 A5:1.5 G5:.5','F'],['G5:1.5 E5:.5 D5:2','G'],
+  ['G4:.5 C5:1 D5:.5 E5:1.5 G5:.5','C'],['B5:1 A5:.5 G5:.5 E5:2','Em'],['A5:.5 G5:.5 F5:.5 E5:.5 D5:1 F5:1','Dm G'],['E5:1.5 D5:.5 C5:2','C'],
+  // B — o herói sobe: oitava de cima, cordas e tímpanos
+  ['E5:.5 A5:1.5 B5:.5 C6:1.5','Am'],['C6:.5 B5:.5 A5:1 F5:2','F'],['G5:.5 C6:1.5 D6:.5 E6:1.5','C'],['D6:1 C6:.5 B5:.5 G5:2','G'],
+  ['A5:1 C6:1 F6:1.5 E6:.5','Am F'],['E6:1 D6:.5 C6:.5 D6:2','C G'],['C6:.5 B5:.5 A5:.5 B5:.5 C6:1 D6:1','F G'],['C6:4','C']];
+  const CH={C:[48,52,55],Am:[45,48,52],F:[41,45,48],G:[43,47,50],Em:[40,43,47],Dm:[38,41,45]};
+  const MIN={Am:1,Em:1,Dm:1};
+  const ev=[];let beat=0;bars.forEach(([m,c],bi)=>{let b=beat;const B=bi>=8;
+    for(const tk of m.split(' ')){const[n,d]=tk.split(':');ev.push({t:b,k:'pno',n:nm(n),d:parseFloat(d),v:B?0.26:0.22});if(B)ev.push({t:b,k:'pno',n:nm(n)-12,d:parseFloat(d),v:0.08});b+=parseFloat(d)}
+    const cs=c.split(' '),half=4/cs.length;
+    cs.forEach((cn,ci)=>{const ch=CH[cn];let r=ch[0];while(r>47)r-=12;while(r<36)r+=12;const pat=MIN[cn]?[0,7,12,15,19,15,12,7]:[0,7,12,16,19,16,12,7];
+      const n8=half*2;for(let s=0;s<n8;s++)ev.push({t:beat+ci*half+s*0.5,k:'pno',n:r+pat[s],d:0.5,v:s===0?0.12:0.075});
+      if(B){ev.push({t:beat+ci*half,k:'pno',n:r-12,d:half,v:0.12});ev.push({t:beat+ci*half,k:'pad',ch:ch.map(n=>n+12),d:half})}});
+    if(bi===7)for(let r=0;r<8;r++)ev.push({t:beat+2+r*0.25,k:'roll'});
+    if(B&&bi%2===0)ev.push({t:beat,k:'timp',n:CH[cs[0]][0]-12});if(bi===8||bi===15)ev.push({t:beat,k:'cym'});beat+=4});
+  return{ev,len:beat,spb:60/88}})();
+function piano(t,f,d,v,dest){const len=clamp(3.4-Math.log2(f/110)*0.55,1.1,4.2),rel=Math.min(len,d+0.7);
+  const fl=AC.createBiquadFilter();fl.type='lowpass';fl.Q.value=0.4;fl.frequency.setValueAtTime(Math.min(12000,f*9),t);fl.frequency.exponentialRampToValueAtTime(Math.max(400,f*2.2),t+rel);
+  const g=AC.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.005);g.gain.exponentialRampToValueAtTime(v*0.4,t+0.22);g.gain.exponentialRampToValueAtTime(0.0006,t+rel);
+  for(const[hm,a,ty,det]of[[1,0.8,'triangle',0],[1,0.45,'sine',4],[2,0.32,'sine',-3],[3,0.1,'sine',2],[4,0.05,'sine',0]]){const o=AC.createOscillator(),og=AC.createGain();o.type=ty;o.frequency.value=f*hm;o.detune.value=det;og.gain.value=a;o.connect(og);og.connect(fl);o.start(t);o.stop(t+rel+0.05)}
+  fl.connect(g);g.connect(dest);if(MUS.rev)g.connect(MUS.rev)}
 function brass(t,f,d,v,dest){for(const det of[-4,4]){const o=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
   o.type='sawtooth';o.frequency.value=f;o.detune.value=det;lfo.frequency.value=5.2;lg.gain.value=f*0.006;lfo.connect(lg);lg.connect(o.frequency);
   fl.type='lowpass';fl.Q.value=2;fl.frequency.setValueAtTime(f*1.2,t);fl.frequency.linearRampToValueAtTime(f*5,t+0.08);fl.frequency.linearRampToValueAtTime(f*3,t+d);
@@ -440,11 +451,11 @@ function cym(t,v,dest){const s=AC.createBufferSource();s.buffer=noiseBuf;const f
 function musicTick(){if(!MUS.on||!AC)return;const S2=MSONG;const ahead=AC.currentTime+0.3;
   for(let guard=0;guard<80;guard++){const e=S2.ev[MUS.idx];const t=MUS.t0+(MUS.loop*S2.len+e.t)*S2.spb;if(t>ahead)break;
     if(t>AC.currentTime-0.05){const d=(e.d||1)*S2.spb;const G=MUS.gain;
-      if(e.k==='mel')brass(t,mf(e.n),d*0.95,0.07,G);else if(e.k==='pad')strings(t,e.ch.map(n=>mf(n+12)),d,0.012,G);
+      if(e.k==='pno')piano(t,mf(e.n),d,e.v,G);else if(e.k==='mel')brass(t,mf(e.n),d*0.95,0.07,G);else if(e.k==='pad')strings(t,e.ch.map(n=>mf(n+12)),d,0.007,G);
       else if(e.k==='bass')brass(t,mf(e.n),d*0.9,0.05,G);else if(e.k==='timp')timp(t,mf(e.n),0.35,G);else if(e.k==='roll')timp(t,mf(43),0.12,G);else if(e.k==='cym')cym(t,0.12,G)}
     MUS.idx++;if(MUS.idx>=S2.ev.length){MUS.idx=0;MUS.loop++}}}
 setInterval(musicTick,60);
-function startMusic(){if(!AC||MUS.on)return;MUS.gain=AC.createGain();MUS.gain.gain.value=soundOn?0.9:0;MUS.gain.connect(AC.destination);MUS.on=true;MUS.idx=0;MUS.loop=0;MUS.t0=AC.currentTime+0.15;musicTick()}
+function startMusic(){if(!AC||MUS.on)return;MUS.gain=AC.createGain();MUS.gain.gain.value=soundOn?0.9:0;MUS.gain.connect(AC.destination);try{const n=Math.floor(AC.sampleRate*2.4),ir=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const dd=ir.getChannelData(c);for(let i=0;i<n;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}const cv2=AC.createConvolver();cv2.buffer=ir;const rg=AC.createGain();rg.gain.value=0.32;cv2.connect(rg);rg.connect(MUS.gain);MUS.rev=cv2}catch(_){MUS.rev=null}MUS.on=true;MUS.idx=0;MUS.loop=0;MUS.t0=AC.currentTime+0.15;musicTick()}
 function stopMusic(fade=0.8){if(!MUS.on||!AC)return;MUS.on=false;const g=MUS.gain;g.gain.setValueAtTime(g.gain.value,AC.currentTime);g.gain.linearRampToValueAtTime(0,AC.currentTime+fade);setTimeout(()=>{try{g.disconnect()}catch(e){}},fade*1000+200)}
 function wantMusic(){const should=['title','map','arrive','victory'].includes(state)||(state==='pause'&&false);if(should&&!MUS.on)startMusic();else if(!should&&MUS.on)stopMusic()}
 sfx.click=()=>{if(!AC)return;const t=AC.currentTime;tone(t,1800,0.05,0.06,'triangle',1200);tone(t+0.03,2400,0.04,0.04,'triangle')};

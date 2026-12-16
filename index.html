@@ -747,7 +747,7 @@ function spawnSpecial(k,z){const easy=fase<6;
   if(k==='kamikaze'){msg={t:1.6,txt:'DRONES KAMIKAZE!',col:'#ff6070'};for(let i=0;i<(easy?2:4);i++)objs.push({kind:'kami',x:rnd(-1,1),y:rnd(-0.5,0),z:9+i*0.6,hz:rnd(3.6,4.4),hp:1,state:'in',wait:0.8+i*0.5,r:0.18,sz:0.36,t:0,flash:0});return}
   if(k==='sweeper'){objs.push({kind:'sweep',x:rnd(-0.4,0.4),y:0,z,ang:rnd(0,3),va:(rng()<0.5?-1:1)*(easy?1.1:1.6),len:1.5,t:0});return}
   if(k==='whale'){const dir=rng()<0.5?-1:1;objs.push({kind:'whale',x:-dir*2.6,y:-0.35,z:5.5,dx:dir*0.55,dir,t:0,drop:0});msg={t:2,txt:'UMA BALEIA ESPACIAL!',col:'#80e0ff'};return}
-  if(k==='cruiser'){msg={t:1.8,txt:'CRUZADOR PIRATA!',col:'#ff6070'};{const hpC=Math.round(40+fase*1.5);objs.push({kind:'cruiser',x:rnd(-0.4,0.4),y:-0.25,z:9,hz:3.6,hp:hpC,maxhp:hpC,state:'in',t:0,fire:1.5,hold:10,r:0.42,sz:1.05,flash:0,vol:0})}}}
+  if(k==='cruiser'){msg={t:1.8,txt:'CRUZADOR PIRATA!',col:'#ff6070'};{const hpC=Math.round(22+fase*0.8);objs.push({kind:'cruiser',x:rnd(-0.4,0.4),y:-0.25,z:9,hz:3.6,hp:hpC,maxhp:hpC,state:'in',t:0,fire:1.5,hold:10,r:0.42,sz:1.05,flash:0,vol:0})}}}
 // buraco negro: captura com botão TURBO
 let cap=null;
 function startCapture(o){cap={o,t:0,lim:3.2,m:0};o.capt=true;msg={t:3,txt:'BURACO NEGRO! APERTE TURBO!',col:'#c080ff'};sfx.roar();setUI()}

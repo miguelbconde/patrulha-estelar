@@ -348,7 +348,7 @@ const HOLES=[0,1,2,3].map(f=>pixCanvas(48,48,(x,y)=>{const cx=x-23.5,cy=y-23.5;c
   if(r<12&&cy<0)return[30,10,40];return null}));
 
 // ------------------------------------------------------------ fonte 5×7
-const FONT={};(()=>{const d={' ':'0000000000','!':'00005F0000','\'':'0005030000','(':'001C224100',')':'0041221C00','+':'08083E0808',
+const FONT={};(()=>{const d={' ':'0000000000','%':'2313086462','!':'00005F0000','\'':'0005030000','(':'001C224100',')':'0041221C00','+':'08083E0808',
 ',':'0050300000','-':'0808080808','.':'0060600000','/':'2010080402','0':'3E5149453E','1':'00427F4000','2':'4261514946','3':'2141454B31',
 '4':'1814127F10','5':'2745454539','6':'3C4A494930','7':'0171090503','8':'3649494936','9':'064949291E',':':'0036360000','?':'0201510906',
 'A':'7E1111117E','B':'7F49494936','C':'3E41414122','D':'7F4141221C','E':'7F49494941','F':'7F09090101','G':'3E41415132','H':'7F0808087F',
@@ -660,7 +660,7 @@ let state='title',stateT=0,score=store.get('pe3_score',0),freed=store.get('pe3_f
 let disc=store.get('pe5_disc',{});
 let S=stats(0),hp=60,en=6,leg=0,legT=0,legLen=20,patT=0,rng=Math.random,faseMons=[0,1,2],tshots=[],tfireCd=0,tfire=false;
 let objs=[],parts=[],pops=[],stars=[],rings=[],msg=null,shake=0,flashT=0,B=null;
-let wch=[1,1,1,1,1,1],wlock=[0,0,0,0,0,0],widle=[9,9,9,9,9,9],hotT=0,scoreShown=score,scorePulse=0,lifeMark=-1;
+let wch=[1,1,1,1,1,1],wlock=[0,0,0,0,0,0],widle=[9,9,9,9,9,9],hotT=0,shotsF=0,shotsH=0,scoreShown=score,scorePulse=0,lifeMark=-1;
 let lives=Math.min(5,store.get('pe6_lives',3)),supers=store.get('pe6_sup',0),gauge=store.get('pe6_gauge',0),tw=0,muzzle=0;
 let hpGlow=0;
 let shParts=store.get('pe7_shp',0),shCharges=store.get('pe7_shc',0),shieldT=0;
@@ -676,7 +676,7 @@ function popup(txt,x,y,col='#fff',s=1){pops.push({txt,x,y,col,s,t:0})}
 
 // ------------------------------------------------------------ viagem
 const PX=1.15,PY=0.55;
-function startFase(n){pulse=null;salvo=[];D=null;shieldT=0;cap=null;initAudio();sfx.sting();hits=0;fase=n;S=stats(Math.min(freed,n-1));hp=S.hp;en=S.en;wch.fill(1);wlock.fill(0);leg=0;legT=0;legLen=Math.min(42,26+n*0.7);objs=[];B=null;
+function startFase(n){pulse=null;salvo=[];D=null;shieldT=0;cap=null;initAudio();sfx.sting();hits=0;fase=n;S=stats(Math.min(freed,n-1));hp=S.hp;en=S.en;shotsF=0;shotsH=0;wch.fill(1);wlock.fill(0);leg=0;legT=0;legLen=Math.min(42,26+n*0.7);objs=[];B=null;
   p.x=p.y=p.vx=p.vy=0;p.tx=p.ty=0;p.inv=1;rng=seeded(n*1013+7);patT=2.4;tshots=[];
   faseMons=ROUTE[n].slice();
   setState('travel');setUI();msg={t:4,txt:n===1&&freed===0?'ARRASTE O DEDO PARA PILOTAR':'RUMO A '+PNAMES[n-1]+': '+specialsOf(n).map(k=>SPECIAL_NAMES[k]).join(' E '),col:'#ffe03c'}}
@@ -826,7 +826,7 @@ function findLock(){let best=null,bv=9;for(const o of objs){if(o.dead||!SHOOTABL
     const dx=Math.abs(o.x-p.x),dy=Math.abs(o.y-p.y);const bo=o.kind==='boss';if(bo?(dx>1.8||dy>1.6):(dx>0.6||dy>(o.kind==='turret'?0.85:0.5)))continue;const v=bo?1.2:dx+dy*0.7+o.z*0.06;if(v<bv){bv=v;best=o}}return best}
 function pickAt(sx,sy){let best=null,bd=30;for(const o of objs){if(o.dead||!SHOOTABLE.includes(o.kind)||o.z<ZS+0.3)continue;const[x,y,k]=proj(o.x,o.y,o.z);const d=Math.hypot(x-sx,y-sy)-(o.sz||0.3)*k*0.35;if(d<bd){bd=d;best=o}}return best}
 function shootAt(tgt,wx,wy){if(wlock[tw]){if(hotT<=0){hotT=0.45;sfx.resist()}return}wch[tw]-=0.04;widle[tw]=0;if(wch[tw]<=0.001){wch[tw]=0;wlock[tw]=1;msg={t:2,txt:'ARMA QUENTE! TROQUE!',col:'#ff6040'};sfx.resist()}muzzle=0.07;for(const[mx,my]of shipMuzzles()){const sx0=p.x+mx/(F/ZS),sy0=p.y+my/(F/ZS);let vx=0,vy=0;
-    if(!tgt&&wx!==undefined){const t=(4-ZS)/11;vx=(wx-sx0)/t;vy=(wy-sy0)/t}tshots.push({x:sx0,y:sy0,z:ZS+0.05,w:tw,t:0,tgt,vx,vy,tr:[[sx0,sy0,ZS]]})}sfx.blaster(tw)}
+    if(!tgt&&wx!==undefined){const t=(4-ZS)/11;vx=(wx-sx0)/t;vy=(wy-sy0)/t}shotsF++;tshots.push({x:sx0,y:sy0,z:ZS+0.05,w:tw,t:0,tgt,vx,vy,tr:[[sx0,sy0,ZS]]})}sfx.blaster(tw)}
 function blastAst(o,w){o.dead=true;score+=100;hits++;const[sx,sy,k]=proj(o.x,o.y,o.z);const sz=Math.max(4,o.sz*k*0.5);
   const cols=w===1?['#ffffff','#c8f8ff','#6ee8ff']:w===2?['#fff4a0','#ff8a1c','#e83820']:w===5?['#ffffff','#9cc8ff','#3c8cff']:['#ffffff','#ffe03c','#ff8a1c','#c8bcc0','#8a7a8c'];
   burst(sx,sy,34,cols,90+sz*3,0.75,3);burst(sx,sy,14,['#6a5e6a','#9a8c94','#c8bcc0'],60,1,4);rings.push({x:sx,y:sy,r:sz*0.4,max:0.35,life:0.35,col:WEAP[w].col});
@@ -840,8 +840,8 @@ function updateTravel(dt){const sp=tspeed();movePlayer(dt);updateCapture(dt);if(
   for(const s of tshots){s.tr.push([s.x,s.y,s.z]);if(s.tr.length>5)s.tr.shift();s.z+=11*dt;s.t+=dt;if(s.tgt&&!s.tgt.dead&&s.z<s.tgt.z+0.3){const k=Math.min(1,dt*9);s.x+=(s.tgt.x-s.x)*k;s.y+=(s.tgt.y-s.y)*k}else{s.x+=s.vx*dt;s.y+=s.vy*dt}const hitR=tw===5?0.14:0.08;
     for(const o of objs){if(o.dead||s.dead||Math.abs(o.z-s.z)>0.4)continue;
       if(o.kind==='pillar'){if(Math.abs(o.x-s.x)<o.r){s.dead=true;const[sx,sy]=proj(s.x,s.y,s.z);burst(sx,sy,6,['#fff',WEAP[s.w].col],40,0.25,1)}continue}
-      if(o.kind==='boss'){if(o.st!=='enter'&&Math.hypot(o.x-s.x,o.y-s.y)<o.r+hitR+0.05){s.dead=true;bossHit(o,s)}continue}
-      if(SHOOTABLE.includes(o.kind)&&Math.hypot(o.x-s.x,o.y-s.y)<o.r+hitR){if(travelTarget(o,s))s.dead=true}}
+      if(o.kind==='boss'){if(o.st!=='enter'&&Math.hypot(o.x-s.x,o.y-s.y)<o.r+hitR+0.05){s.dead=true;shotsH++;bossHit(o,s)}continue}
+      if(SHOOTABLE.includes(o.kind)&&Math.hypot(o.x-s.x,o.y-s.y)<o.r+hitR){if(travelTarget(o,s)){s.dead=true;shotsH++}}}
     if(s.z>10)s.dead=true}
   tshots=tshots.filter(s=>!s.dead);
   patT-=dt;if(!D&&patT<=0&&legT<legLen-2.5){spawnPattern();itemChance();patT=interval()}
@@ -1251,12 +1251,22 @@ function drawBattle(){const areaR=W-142;B.sx=areaR/2+4;B.sy=110;
     const u=dpos();ctx.drawImage(K_ICON[B.atk.kind],Math.round(x0+w*Math.min(u,1)-10),y-3,20,20)}
   if(B.big){const b=B.big;ctx.globalAlpha=clamp(b.t*3,0,1);const bx=(W-142)/2+4;if(b.icon)ctx.drawImage(b.icon,Math.round(bx-14),78,28,28*b.icon.height/b.icon.width);const av=W-150,ws=b.txt.split(' ');let ls=[b.txt];if(b.txt.length*12>av){let best=1,bd=1e9;for(let i=1;i<ws.length;i++){const d=Math.abs(ws.slice(0,i).join(' ').length-ws.slice(i).join(' ').length);if(d<bd){bd=d;best=i}}ls=[ws.slice(0,best).join(' '),ws.slice(best).join(' ')]}
     const sc2=ls.some(l=>l.length*12>av)?1:2;ls.forEach((l,i)=>text(l,bx,(ls.length>1?50:62)+i*(sc2*8+3),b.col,sc2,'center'));ctx.globalAlpha=1}}
+const AIM_RANKS=['CADETE','PILOTO','ATIRADOR','ÁS DO ESPAÇO','LENDA ESTELAR'],AIM_COLS=['#a9a3c8','#40e8ff','#5cff6a','#ffd84a','#ff4fd8'];
+function aimPct(){return shotsF?Math.round(100*shotsH/shotsF):0}
+function drawAim(k){const pc=aimPct(),shown=Math.round(pc*k),r=Math.min(4,Math.floor(pc/20)),x=Math.round(W-56),y=52;
+  ctx.fillStyle='#07051acc';ctx.fillRect(x-48,y-6,96,74);ctx.fillStyle=AIM_COLS[r]+'66';ctx.fillRect(x-48,y-6,96,1);ctx.fillRect(x-48,y+67,96,1);
+  text('PONTARIA',x,y,'#c8c0e8',1,'center');text(shown+'%',x,y+11,'#fff',3,'center');
+  const bw=80,bx=x-40,by=y+36;ctx.fillStyle='#000';ctx.fillRect(bx-1,by-1,bw+2,6);for(let i=0;i<5;i++){ctx.fillStyle='#1c1830';ctx.fillRect(bx+i*16,by,15,4)}
+  for(let i=0;i<5;i++){const f=clamp(shown/20-i,0,1);if(f>0){ctx.fillStyle=AIM_COLS[i];ctx.fillRect(bx+i*16,by,Math.round(15*f),4)}}
+  for(let i=0;i<5;i++){ctx.globalAlpha=k>=1&&i<=r?1:0.2;ctx.drawImage(STAR.n,bx+i*16+3,by+8,10,10)}ctx.globalAlpha=1;
+  if(k>=1)text(AIM_RANKS[r],x,y+58,AIM_COLS[r],1,'center')}
 function drawArrive(){const t=stateT;const n=fase;const spr=t<2.2?PLANETS_G[(n-1)%6]:PLANETS[(n-1)%6];const s=clamp(0.25+t*0.35,0.25,1.15);
   const w=spr.width*s*1.6,h=spr.height*s*1.6;ctx.drawImage(spr,Math.round(CX-w/2),Math.round(80-h/2),Math.round(w),Math.round(h));
   if(t>2.2&&t<2.5)flashT=0.2;
   if(t<2.2){drawShip(CX,150-t*20,44-t*12);text('POUSANDO...',CX,14,'#fff',1,'center')}
   else{text('PLANETA '+PNAMES[n-1],CX,8,'#ffe03c',2,'center');text('LIBERTADO!',CX,26,'#5cff6a',2,'center');
     const m=MEDALS[(n-1)%MEDALS.length];ctx.drawImage(m,Math.round(CX-24),Math.round(64+Math.sin(t*3)*2),48,72);
+    if(t>2.6)drawAim(Math.min(1,(t-2.6)/1.2));
     if(t>2.6){const g=medalGoal(n);text(hits>=g?'MEDALHA DE PONTARIA! '+hits+' ACERTOS':'ACERTOS: '+hits+' DE '+g+' PARA A MEDALHA',CX,138,hits>=g?'#ffd84a':'#c8c0e8',1,'center')}
     if(t>3&&n>freed){const r=rewardFor(n);text(r.txt,CX,150,'#40e8ff',1,'center');if(r.w!==undefined)ctx.drawImage(ICONS[r.w],CX-10,158,20,20)}}}
 function drawMap(){ctx.fillStyle='#0008';ctx.fillRect(0,0,W,H);

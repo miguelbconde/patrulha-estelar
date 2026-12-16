@@ -461,8 +461,27 @@ function musicTick(){if(!MUS.on||!AC)return;const S2=MSONG;const ahead=AC.curren
     MUS.idx++;if(MUS.idx>=S2.ev.length){MUS.idx=0;MUS.loop++}}}
 setInterval(musicTick,60);
 function startMusic(){if(!AC||MUS.on)return;MUS.gain=AC.createGain();MUS.gain.gain.value=soundOn?0.9:0;MUS.gain.connect(AC.destination);try{const n=Math.floor(AC.sampleRate*2.4),ir=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const dd=ir.getChannelData(c);for(let i=0;i<n;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}const cv2=AC.createConvolver();cv2.buffer=ir;const rg=AC.createGain();rg.gain.value=0.32;cv2.connect(rg);rg.connect(MUS.gain);MUS.rev=cv2}catch(_){MUS.rev=null}MUS.on=true;MUS.idx=0;MUS.loop=0;MUS.t0=AC.currentTime+0.15;musicTick()}
+// vinhetas: fanfarra de planeta, fanfarra grande (sistema e final) e fim de jogo
+const JINGLES={
+ small:{bpm:132,len:7,mel:[[0,'G4',.33],[.33,'C5',.33],[.67,'E5',.33],[1,'G5',1],[2,'E5',.5],[2.5,'G5',.5],[3,'C6',3]],
+   ch:[[1,'C',1],[2,'F',1],[3,'C',3.5]],roll:2.25,cym:[3]},
+ big:{bpm:126,len:13,mel:[[0,'G4',.33],[.33,'C5',.33],[.67,'E5',.33],[1,'G5',1.5],[2.5,'E5',.5],[3,'G5',.5],[3.5,'A5',.5],[4,'Bb5',1],[5,'A5',.5],[5.5,'F5',.5],[6,'C6',.5],[6.5,'Eb6',.5],[7,'D6',.5],[7.5,'F6',.5],[8,'G6',4]],
+   ch:[[1,'C',1.5],[2.5,'C',1.5],[4,'Bb',1],[5,'F',1],[6,'Ab',1],[7,'Bb',1],[8,'C',4.5]],roll:7.25,cym:[1,8]},
+ over:{bpm:66,len:10,piano:1,mel:[[0,'E5',1],[1,'D5',1],[2,'C5',1],[3,'B4',1.5],[4.5,'C5',.5],[5,'A4',3.5]],
+   ch:[[0,'Am',1],[1,'Dm',1],[2,'Am',1],[3,'E',2],[5,'Am',4]]}};
+const JCH={C:[48,52,55],F:[41,45,48],Bb:[46,50,53],Ab:[44,48,51],G:[43,47,50],Am:[45,48,52],Dm:[38,41,45],E:[40,44,47]};
+function playJingle(name,delay=0){if(!AC)return;const J=JINGLES[name],spb=60/J.bpm;stopMusic(0.2);
+  const G=AC.createGain();G.gain.value=soundOn?0.9:0;G.connect(AC.destination);try{const n=Math.floor(AC.sampleRate*2),ir=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const dd=ir.getChannelData(c);for(let i=0;i<n;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}const cv2=AC.createConvolver();cv2.buffer=ir;const rg=AC.createGain();rg.gain.value=0.3;cv2.connect(rg);rg.connect(G);MUS.rev=cv2}catch(_){MUS.rev=null}
+  const t0=AC.currentTime+0.06+delay,T=b=>t0+b*spb;MUS.blockUntil=t0+J.len*spb;
+  for(const[b,n,d]of J.mel){const f=mf(nm(n));if(J.piano){piano(T(b),f,d*spb,0.22,G);piano(T(b),f/2,d*spb,0.06,G)}else{brass(T(b),f,d*spb*0.95,0.085,G);piano(T(b),f,d*spb,0.14,G)}}
+  for(const[b,c,d]of J.ch){const ch=JCH[c];let r=ch[0];while(r>47)r-=12;while(r<36)r+=12;
+    if(J.piano){piano(T(b),mf(r-12),d*spb,0.09,G);ch.forEach((n,i)=>piano(T(b+0.25*(i+1)),mf(n),(d-0.25*(i+1))*spb,0.05,G))}
+    else{brass(T(b),mf(r-12),d*spb*0.9,0.05,G);ch.forEach(n=>brass(T(b),mf(n+12),d*spb*0.9,0.025,G));strings(T(b),ch.map(n=>mf(n+12)),d*spb,0.008,G);timp(T(b),mf(r-12),0.3,G)}}
+  if(J.roll!=null)for(let r=0;r<6;r++)timp(T(J.roll+r*0.125),mf(43),0.1,G);
+  for(const b of J.cym||[])cym(T(b),0.13,G);
+  setTimeout(()=>{try{G.disconnect()}catch(e){}},(delay+J.len*spb+3)*1000)}
 function stopMusic(fade=0.8){if(!MUS.on||!AC)return;MUS.on=false;const g=MUS.gain;g.gain.setValueAtTime(g.gain.value,AC.currentTime);g.gain.linearRampToValueAtTime(0,AC.currentTime+fade);setTimeout(()=>{try{g.disconnect()}catch(e){}},fade*1000+200)}
-function wantMusic(){const should=['title','map','arrive','victory'].includes(state)||(state==='pause'&&false);if(should&&!MUS.on)startMusic();else if(!should&&MUS.on)stopMusic()}
+function wantMusic(){const should=['title','map','victory'].includes(state)&&AC.currentTime>=(MUS.blockUntil||0);if(should&&!MUS.on)startMusic();else if(!should&&MUS.on)stopMusic()}
 sfx.click=()=>{if(!AC)return;const t=AC.currentTime;tone(t,1800,0.05,0.06,'triangle',1200);tone(t+0.03,2400,0.04,0.04,'triangle')};
 sfx.sting=()=>{if(!AC)return;const t=AC.currentTime+0.02;const G=sfxGain;[[60,0],[64,0],[67,0],[72,0.18]].forEach(([n,dl])=>brass(t+dl,mf(n),0.9,0.09,G));brass(t,mf(36),1.1,0.08,G);
   for(let r=0;r<6;r++)timp(t+r*0.05,mf(43),0.15,G);timp(t+0.36,mf(36),0.5,G);cym(t+0.36,0.18,G)};
@@ -684,7 +703,7 @@ const saveProg=()=>{store.set('pe7_shp',shParts);store.set('pe7_shc',shCharges);
 const p={x:0,y:0,vx:0,vy:0,tx:0,ty:0,inv:0};
 for(let i=0;i<150;i++)stars.push({x:rnd(-6,6),y:rnd(-4,4),z:rnd(0.3,10),c:pick(['#fff','#aac','#88a','#ffd','#cdf'])});
 function proj(x,y,z){const s=F/z;return[CX+(x-cam.x)*s,CY+(y-cam.y)*s,s]}
-function setState(s){state=s;stateT=0}
+function setState(s){const prev=state;state=s;stateT=0;try{if(s==='arrive')playJingle(fase%PPS===0?'big':'small');else if(s==='victory')playJingle('big');else if(s==='lost'&&prev!=='lost')playJingle('over',1.2)}catch(e){}}
 const tspeed=()=>1.55+fase*0.025;
 function burst(sx,sy,n,cols,spd=60,life=0.6,size=2){for(let i=0;i<n;i++){const a=rnd(0,Math.PI*2),v=rnd(spd*0.2,spd);
   parts.push({x:sx,y:sy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(life*0.5,life),max:life,col:pick(cols),s:size})}}

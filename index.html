@@ -769,9 +769,9 @@ function spawnPattern(force){const fl=themeOf(fase).kind==='floor';const z=9;con
   if(k==='wall'){const xs=[-1.1,-0.55,0,0.55,1.1],ys=[-0.48,0,0.48];const gx=Math.floor(rng()*5),gy=Math.floor(rng()*3);const gx2=easy?(gx<4?gx+1:gx-1):-1;
     for(let i=0;i<5;i++)for(let j=0;j<3;j++){if(i===gx&&j===gy||i===gx2&&j===gy)continue;objs.push({kind:'ast',x:xs[i],y:ys[j],z:z+rnd(-0.1,0.1),r:0.2,sz:0.5,spr:pick(ASTS),rot:rnd(0,6),vr:rnd(-2,2),dx:0,dy:0})}
     const cx=gx2>=0?(xs[gx]+xs[gx2])/2:xs[gx];for(let j=1;j<=3;j++)addCrystal(cx,ys[gy],z-j*0.7);return}
-  if(k==='bombers'){const n=fase>=8&&rng()<0.5?2:1;msg={t:1.8,txt:'BOMBARDEIRO!',col:'#ff6070'};for(let i=0;i<n;i++)objs.push({kind:'bomber',x:(i-(n-1)/2)*0.9,y:-0.45,z:9+i*0.6,hz:rnd(3.2,3.8),hp:5,maxhp:5,state:'in',t:rnd(0,6),fire:1.2+i,r:0.36,sz:0.95,flash:0});return}
+  if(k==='bombers'){const n=fase>=8&&rng()<0.5?2:1;msg={t:1.8,txt:'BOMBARDEIRO!',col:'#ff6070'};for(let i=0;i<n;i++)objs.push({kind:'bomber',x:(i-(n-1)/2)*0.9,y:-0.45,z:9+i*0.6,hz:rnd(3.2,3.8),hp:12,maxhp:12,state:'in',t:rnd(0,6),fire:1.2+i,r:0.36,sz:0.95,flash:0});return}
   if(k==='fighters'){const n=Math.min(3,1+(fase>=3?1:0)+(fase>=10&&rng()<0.5?1:0));msg={t:1.8,txt:'CAÇAS INIMIGOS!',col:'#ff6070'};
-    for(let i=0;i<n;i++)objs.push({kind:'fighter',x:(i-(n-1)/2)*0.7+rnd(-0.1,0.1),y:rnd(-0.4,0.15),z:9+i*0.5,hz:rnd(2.4,3.2),hp:3,state:'in',t:rnd(0,6),fire:rnd(0.4,0.8),pre:false,hold:rnd(6,8),r:0.26,sz:0.55,flash:0});return}
+    for(let i=0;i<n;i++)objs.push({kind:'fighter',x:(i-(n-1)/2)*0.7+rnd(-0.1,0.1),y:rnd(-0.4,0.15),z:9+i*0.5,hz:rnd(2.4,3.2),hp:6,maxhp:6,state:'in',t:rnd(0,6),fire:rnd(0.4,0.8),pre:false,hold:rnd(6,8),r:0.26,sz:0.55,flash:0});return}
   if(k==='mines'){const n=easy?4:6;for(let i=0;i<n;i++)objs.push({kind:'mine',x:rnd(-1.1,1.1),y:rnd(-0.5,0.5),z:z+i*0.45,r:0.18,sz:0.36,t:rnd(0,6)});return}
   if(k==='fence'){const h=rng()<0.5;const pos=h?pick([-0.4,0,0.4]):pick([-0.8,-0.3,0.3,0.8]);objs.push({kind:'fence',h,pos,z,t:rnd(0,2),on:1.1,off:easy?1.3:0.9});
     if(rng()<0.5&&fase>=6)objs.push({kind:'fence',h:!h,pos:h?pick([-0.6,0.6]):pick([-0.3,0.3]),z:z+1.4,t:rnd(0,2),on:1.1,off:0.9});return}
@@ -851,7 +851,7 @@ function updateTravel(dt){const sp=tspeed();movePlayer(dt);updateCapture(dt);if(
           if(m===0){const tt=(o.z-ZS)/2.6,cx=p.x+(p.vx||0)*tt*0.6;for(const off of[-0.5,-0.25,0,0.25,0.5])objs.push({kind:'eshot',x:o.x,y:o.y+0.1,z:o.z-0.1,vx:(cx+off-o.x)/tt,vy:(p.y-o.y-0.1)/tt,vz:-2.6,r:0.07,t:0});sfx.enemy()}
           else if(m===1){for(const sd of[-1,1])objs.push({kind:'hmis',x:o.x+sd*0.35,y:o.y+0.05,z:o.z-0.1,vx:sd*0.6,vy:0,vz:-(1.7+fase*0.02),r:0.1,t:0,tr:[]});sfx.roar()}
           else if(m===2){o.bn=4;o.bt=0}
-          else{if(shipsAlive()<4)objs.push({kind:'fighter',x:o.x,y:o.y,z:o.z-0.2,hz:rnd(2.2,2.8),hp:3,maxhp:3,state:'in',t:rnd(0,6),fire:rnd(0.5,0.9),pre:true,r:0.26,sz:0.55,flash:0});else{o.bn=4;o.bt=0}}
+          else{if(shipsAlive()<4)objs.push({kind:'fighter',x:o.x,y:o.y,z:o.z-0.2,hz:rnd(2.2,2.8),hp:6,maxhp:6,state:'in',t:rnd(0,6),fire:rnd(0.5,0.9),pre:true,r:0.26,sz:0.55,flash:0});else{o.bn=4;o.bt=0}}
           o.fire=Math.max(1.3,2.1-fase*0.03)}}}
     else if(o.kind==='hmis'){o.t+=dt;if(o.z>1.4){o.vx+=(clamp((p.x-o.x)*2.4,-1.5,1.5)-o.vx)*Math.min(1,dt*2.2);o.vy+=(clamp((p.y-o.y)*2.4,-1.2,1.2)-o.vy)*Math.min(1,dt*2.2)}
       o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt;o.tr.push([o.x,o.y,o.z]);if(o.tr.length>8)o.tr.shift()}
@@ -946,7 +946,7 @@ function bgo(o,st){o.st=st;o.stT=0;o.fired=0;o.hitDone=false;if(st==='tired'){o.
 function bTell(o){o.act=o.acts[o.ai++%o.acts.length];o.lock=[p.x,p.y];bgo(o,'tell');sfx.enemy()}
 function bMove(o){o.mx=o.x;o.my=o.y;o.hx=rnd(-1.1,1.1)*(o.type===7?0.6:1);o.hy=rnd(-0.95,-0.5);bgo(o,'move');
   if(D.boss==='nau'&&Math.random()<0.45&&objs.filter(q=>q.kind==='fighter').length<2)
-    objs.push({kind:'fighter',x:rnd(-1,1),y:rnd(-0.4,0.1),z:9,hz:rnd(2.2,2.8),hp:3,state:'in',t:rnd(0,6),fire:rnd(0.4,0.8),pre:false,hold:rnd(5,7),r:0.26,sz:0.55,flash:0})}
+    objs.push({kind:'fighter',x:rnd(-1,1),y:rnd(-0.4,0.1),z:9,hz:rnd(2.2,2.8),hp:6,maxhp:6,state:'in',t:rnd(0,6),fire:rnd(0.4,0.8),pre:false,hold:rnd(5,7),r:0.26,sz:0.55,flash:0})}
 function bossFan(o,n,spread){const tt=(o.z-ZS)/2.4;for(let i=0;i<n;i++){const off=(i-(n-1)/2)*spread;
   objs.push({kind:'eshot',x:o.x,y:o.y,z:o.z-0.1,vx:(p.x+off-o.x)/tt,vy:(p.y-o.y)/tt,vz:-2.4,r:0.07,t:0})}sfx.enemy()}
 function bossOrbs(o){const pat=Math.floor(Math.random()*3),col=(TYPES[o.tp]||{}).col||'#ff7030';const sp=1.5+fase*0.02,tt=(o.z-ZS)/sp;const pts=[];

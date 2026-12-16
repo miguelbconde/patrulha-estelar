@@ -1109,18 +1109,18 @@ function mapSysAt(x,y){if(y>22)return -1;for(let i=0;i<NSYS;i++){const dx=CX-(NS
 function pickSys(i){if(i<0||i*PPS+1>freed+1)return;const f=Math.min(NP,freed+1);sel=sysOf(f)===i?f:i*PPS+1;sfx.pickup();setUI()}
 
 // ------------------------------------------------------------ salto no hiperespaço e fase do canhão
-let TT=null,hstr=[];const TCY=()=>H*0.42;
+let TT=null,hstr=[];const TESTC=(()=>{const m=location.search.match(/canhao=?(\d)?/);return m?clamp(+(m[1]||1),1,4):0})();const TCY=()=>H*0.42;
 function newStreak(any){return{a:Math.random()*6.283,r:any?rnd(3,W*0.55):rnd(2,8),v:rnd(0.7,1.5),c:['#ffffff','#a8ecff','#60a0ff','#c8b8ff'][Math.floor(Math.random()*4)]}}
 function startTurret(k){TT={k,phase:'jump',t:0,warp:0,ax:CX,ay:TCY(),en:[],bolts:[],es:[],killed:0,goal:5+k*2,spawnT:1.2,fireCd:0,lockT:0,lock:null,recoil:0,crack:0,hurt:0};
   hp=S.hp;tfire=false;hstr=[];for(let i=0;i<150;i++)hstr.push(newStreak(true));setState('turret');sfx.warp();setUI()}
 function tEnemyPos(e){const g=Math.min(1,e.z*1.4);return[CX+Math.sin(e.t*e.w1+e.ph)*e.ax*g,TCY()+Math.sin(e.t*e.w2+e.ph*1.3)*e.ay*g-4,Math.max(6,34*e.z)]}
 function spawnTE(){const k=TT.k;TT.en.push({t:0,ph:Math.random()*6.28,w1:rnd(0.45,0.8)+k*0.04,w2:rnd(0.6,1.1)+k*0.05,ax:rnd(60,W*0.36),ay:rnd(22,40),z:0.12,zt:rnd(0.8,1.15),hp:3,flash:0,atk:rnd(1.8,2.8),warn:0,dead:false})}
-function turretLose(){lives--;saveProg();sfx.boom(true);flashT=0.3;shake=0.4;
+function turretLose(){if(TT.test){sfx.boom(true);flashT=0.3;hp=S.hp;TT.es=[];TT.hurt=2.2;TT.crack=0;msg={t:2.5,txt:'NAVE DANIFICADA!',col:'#ff6040'};return}lives--;saveProg();sfx.boom(true);flashT=0.3;shake=0.4;
   if(lives<=0){lives=0;fase=Math.min(NP,fase+1);setState('lost');tfire=false;setUI();return}
   hp=S.hp;TT.es=[];TT.hurt=2.2;TT.crack=0;msg={t:2.5,txt:'NAVE DANIFICADA! -1 VIDA',col:'#ff6040'}}
 function updateTurret(dt){const T=TT;if(!T)return;T.t+=dt;
-  if(T.phase==='jump'){T.warp=clamp((T.t-0.6)/1.6,0,1);if(T.t>0.6&&T.t<0.7)flashT=0.12;if(T.t>2.4){T.phase='fight';T.t=0;msg={t:2.6,txt:'CAÇAS NA NOSSA COLA!',col:'#ff6040'};sfx.sting()}}
-  else if(T.phase==='exit'){T.warp=clamp(1-(T.t-0.8)/1.4,0,1);if(T.t>2.2&&T.t<2.3)flashT=0.3;if(T.t>2.8){TT=null;sysIntro=true;sel=Math.min(NP,freed+1);setState('map');setUI();return}}
+  if(T.phase==='jump'){T.warp=clamp((T.t-0.6)/1.6,0,1);if(T.t>0.6&&T.t<0.7)flashT=0.12;if(T.t>2.4){T.phase='fight';T.t=0;msg={t:2.6,txt:'CAÇAS NA NOSSA COLA!',col:'#ff6040'};sfx.sting();setUI()}}
+  else if(T.phase==='exit'){T.warp=clamp(1-(T.t-0.8)/1.4,0,1);if(T.t>2.2&&T.t<2.3)flashT=0.3;if(T.t>2.8){if(T.test){startTurret(T.k);TT.test=1;return}TT=null;sysIntro=true;sel=Math.min(NP,freed+1);setState('map');setUI();return}}
   const sp=20+T.warp*300;for(const s of hstr){s.r+=s.v*dt*sp*(0.25+s.r/W);if(s.r>W*0.75)Object.assign(s,newStreak(false))}
   if(T.hurt>0)T.hurt-=dt;if(T.recoil>0)T.recoil-=dt;
   if(T.phase!=='fight'){T.bolts=[];return}
@@ -1462,7 +1462,7 @@ function setUI(){bat.innerHTML='';turboB.style.display=state==='travel'&&cap?'fl
 // controle por arrasto na tela (exceto sobre os botões)
 const stage=$('stage');
 stage.addEventListener('pointerdown',e=>{initAudio();if(e.target.closest('button'))return;const r=stage.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
-  if(state==='title'&&!ovShown){showMainMenu();return}
+  if(state==='title'&&!ovShown){if(TESTC){startTurret(TESTC);TT.test=1;return}showMainMenu();return}
   if(state==='turret'){drag={id:e.pointerId,lx:e.clientX,ly:e.clientY,dx:0,dy:0};try{stage.setPointerCapture(e.pointerId)}catch(_){}return}
   if(state==='travel'){if(x<W*0.5&&!drag&&!pickAt(x,y)){{drag={id:e.pointerId,lx:e.clientX,ly:e.clientY,dx:0,dy:0};try{stage.setPointerCapture(e.pointerId)}catch(_){}}}
     else{aimTouch={id:e.pointerId,x,y};tfireCd=Math.min(tfireCd,0);try{stage.setPointerCapture(e.pointerId)}catch(_){}}return}

@@ -1092,11 +1092,11 @@ function arriveDone(){const novo=fase>freed;score+=5000;if(hits>=medalGoal(fase)
 const mapPos=i=>{const r=Math.floor(i/5),c=i%5;const cc=r%2?4-c:c;const gw=Math.min(64,(W-60)/4);return[CX-gw*2+cc*gw,20+r*20]};
 // ------------------------------------------------------------ sistemas estelares
 const SYSTEMS=[
- {name:'SISTEMA LUZEIRO',c:['#fffbe0','#ffe040','#ff9c20','#8a3010']},
- {name:'SISTEMA RUBI',c:['#ffe0d0','#ff7050','#d02030','#500818']},
- {name:'SISTEMA SAFIRA',c:['#ffffff','#a8ecff','#3c8cff','#182c80']},
- {name:'SISTEMA AMETISTA',c:['#fff0ff','#e890ff','#9a38d8','#401060']},
- {name:'SISTEMA ABISMO',c:['#ffffff','#90ffd8','#20a888','#0c3434']}];
+ {name:'SISTEMA HELIOS',c:['#fffbe0','#ffe040','#ff9c20','#8a3010']},
+ {name:'SISTEMA ANTARES',c:['#ffe0d0','#ff7050','#d02030','#500818']},
+ {name:'SISTEMA SIRIUS',c:['#ffffff','#a8ecff','#3c8cff','#182c80']},
+ {name:'SISTEMA AMETHYSTOS',c:['#fff0ff','#e890ff','#9a38d8','#401060']},
+ {name:'SISTEMA EREBUS',c:['#ffffff','#90ffd8','#20a888','#0c3434']}];
 const PPS=3,NSYS=5,SUNY=64;const sysOf=n=>Math.floor((n-1)/PPS);let sysIntro=false;
 function planetPos(n){const s=sysOf(n),k=(n-1)%PPS;const rx=[44,78,112][k]*Math.min(1.12,W/360),ry=rx*0.3;const a=[0.7,2.7,4.5][k]+stateT*[0.2,0.13,0.09][k]+s*1.3;return[CX+Math.cos(a)*rx,SUNY+Math.sin(a)*ry,rx,ry]}
 function pxDisc(cx,cy,r,col){cx=Math.round(cx);cy=Math.round(cy);ctx.fillStyle=col;const R=Math.round(r);for(let dy=-R;dy<=R;dy++){const w=Math.floor(Math.sqrt(Math.max(0,r*r-dy*dy)));ctx.fillRect(cx-w,cy+dy,2*w+1,1)}}
@@ -1541,7 +1541,7 @@ function layout(){const vw=innerWidth,vh=innerHeight;
   document.documentElement.style.setProperty('--hud',(vh*11/180)+'px');if(B)layoutEnemies(B)}
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));
 try{new ResizeObserver(layout).observe(document.documentElement)}catch(e){}
-layout();setUI();setTimeout(()=>{try{syncSound()}catch(e){}},0);
+layout();setUI();if(TESTC){startTurret(TESTC);TT.test=1}setTimeout(()=>{try{syncSound()}catch(e){}},0);
 function syncSound(){const b=$('bSound');b.innerHTML=soundOn?SV.sndOn:SV.sndOff;b.classList.toggle('off',!soundOn)}
 let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);render();requestAnimationFrame(frame)}

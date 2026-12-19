@@ -108,6 +108,7 @@ button:disabled{opacity:.32;filter:saturate(.2)}
 .spacer{flex:1}
 /* álbum */
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.lang{display:flex;gap:6px;justify-content:center;margin-top:4px}.lang button{font:inherit;font-size:clamp(11px,3.4vh,14px);padding:6px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:#fff;opacity:.6}.lang button.on{opacity:1;border-color:#ffe03c;color:#ffe03c;background:rgba(255,224,60,.12)}
 .acell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .acell img{width:44px;image-rendering:pixelated}.acell span{font-size:10px;text-align:center;color:var(--ink);line-height:1.1}.acell.no span{color:var(--mute)}
 /* sobreposições (menus) */
@@ -163,7 +164,7 @@ button:disabled{opacity:.32;filter:saturate(.2)}
   <div id="ui"><div id="top"><button class="ib glass" id="bPause" aria-label="Pausa"></button><button class="ib glass" id="bSound" aria-label="Som"></button></div><div id="pw"><button class="pb" id="bSup" style="--c:#ffd84a" aria-label="Super míssil"></button><button class="pb" id="bShield" style="--c:#40e8ff" aria-label="Campo de força"></button></div><button id="fire" aria-label="Atirar"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="20" cy="20" r="11" opacity=".9"/><path d="M20 3v8M20 29v8M3 20h8M29 20h8" opacity=".9"/><circle cx="20" cy="20" r="2.4" fill="#ff4fd8" stroke="none"/></svg></button><div id="wsel"></div><button id="turbo">TURBO!</button><div id="bat"></div></div>
   <div id="ov"></div>
 </div>
-<div id="rot"><div class="ph"></div>Gire o celular para jogar</div>
+<div id="rot"><div class="ph"></div><span id="rotT">Gire o celular para jogar</span></div>
 <script>
 'use strict';
 // =====================================================================
@@ -347,6 +348,103 @@ const HOLES=[0,1,2,3].map(f=>pixCanvas(48,48,(x,y)=>{const cx=x-23.5,cy=y-23.5;c
     if(v+t*1.2>0.6)return t>0.6?[255,230,120]:t>0.3?[250,140,40]:[170,50,160];if(v>-0.2&&t>0.2)return[90,20,100]}
   if(r<12&&cy<0)return[30,10,40];return null}));
 
+// ------------------------------------------------------------ línguas: inglês (padrão) e português
+let LANG=store.get('pe_lang','en');
+const EN={
+ // título e avisos
+ 'PATRULHA':'STAR','ESTELAR':'PATROL','TOQUE PARA COMEÇAR':'TAP TO START','SALTO NO HIPERESPAÇO!':'HYPERSPACE JUMP!','NOVO SISTEMA!':'NEW SYSTEM!',
+ 'LIBERTADO!':'LIBERATED!','POUSANDO...':'LANDING...','PONTARIA':'ACCURACY','VIDAS':'LIVES','VIDA':'LIFE','NADA':'NONE',
+ 'VOLTANDO AO PONTO DE CONTROLE':'RETURNING TO CHECKPOINT','RECOMEÇANDO DO PONTO DE CONTROLE':'RESTARTING FROM CHECKPOINT','PONTO DE CONTROLE SALVO':'CHECKPOINT SAVED',
+ 'DESVIE!':'EVADE!','FIQUE AQUI!':'STAY HERE!','FOGO!':'FIRE!','QUEIMANDO':'BURNING','CONGELADO':'FROZEN','ENCHARCADO':'SOAKED','DEF':'DEF',
+ 'ARRASTE O DEDO PARA PILOTAR':'DRAG YOUR FINGER TO FLY','ARMA QUENTE! TROQUE!':'WEAPON OVERHEATED! SWITCH!','BURACO NEGRO! APERTE TURBO!':'BLACK HOLE! HIT TURBO!',
+ 'SUGADO!':'PULLED IN!','GÁS!':'GAS!','CAÇAS INIMIGOS!':'ENEMY FIGHTERS!','BOMBARDEIRO!':'BOMBER!','CRUZADOR PIRATA!':'PIRATE CRUISER!',
+ 'CHUVA DE METEOROS!':'METEOR SHOWER!','DRONES KAMIKAZE!':'KAMIKAZE DRONES!','UMA BALEIA ESPACIAL!':'A SPACE WHALE!',
+ '100 MIL PONTOS! VIDA EXTRA!':'100,000 POINTS! EXTRA LIFE!','VIDA EXTRA!':'EXTRA LIFE!','CAMPO DE FORÇA PRONTO!':'FORCE FIELD READY!',
+ 'SUPER MÍSSIL PRONTO!':'SUPER MISSILE READY!','SUPER ATAQUE!':'SUPER ATTACK!','SUPER EFETIVO!':'SUPER EFFECTIVE!','NÃO FUNCIONA BEM':'NOT VERY EFFECTIVE',
+ 'NAVE DANIFICADA!':'SHIP DAMAGED!','NAVE DANIFICADA! -1 VIDA':'SHIP DAMAGED! -1 LIFE','FALTA ENERGIA!':'LOW ENERGY!',
+ 'ESCUDO! ATIRE QUANDO ELE CANSAR':'SHIELD! FIRE WHEN IT TIRES','ESCUDO! ATAQUE AS OUTRAS CABEÇAS':'SHIELD! HIT THE OTHER HEADS',
+ 'OUTRA CABEÇA!':'ANOTHER HEAD!','MAIS UM!':'ONE MORE!','VITÓRIA!':'VICTORY!','VITÓRIA! NOVO NO ÁLBUM!':'VICTORY! NEW IN THE ALBUM!','NOVO NO ÁLBUM!':'NEW IN THE ALBUM!',
+ 'A NAU CAVEIRA!':'THE SKULL GALLEON!','O GUARDIÃO DO PLANETA!':'THE PLANET GUARDIAN!','O DRAGÃO FUMANCHU!':'THE FUMANCHU DRAGON!',
+ 'ESCAPAMOS! +3000':'WE ESCAPED! +3000','ESCAPOU!':'ESCAPED!','ESCAPOU! +500':'ESCAPED! +500','PASSOU! +300':'CLEARED! +300','ANEL! +500':'RING! +500',
+ 'PERFEITO!':'PERFECT!','BOM!':'GOOD!','QUASE...':'ALMOST...','NA HORA!':'RIGHT ON TIME!','CEDO DEMAIS':'TOO EARLY','TARDE DEMAIS':'TOO LATE','AGORA!':'NOW!','SUA VEZ!':'YOUR TURN!',
+ 'DESVIOU!':'DODGED!','BLOQUEADO!':'BLOCKED!','ANULADO!':'CANCELLED!','DEFESA FRACA!':'WEAK DEFENSE!','DEFESA MÉDIA':'FAIR DEFENSE','DEFESA ERGUIDA':'DEFENSE UP',
+ 'DEFENDEU':'DEFENDED','SUPER GOLPE VEM AÍ!':'SUPER ATTACK INCOMING!','CORTE DUPLO!':'DOUBLE SLASH!','CONGELOU!':'FROZEN!',
+ 'NOVO PODER: ÁGUA':'NEW POWER: WATER','NOVO PODER: RAIO':'NEW POWER: LIGHTNING','NOVO PODER: CORTE':'NEW POWER: BLADE','NOVA DEFESA: CONTRA-LASER':'NEW DEFENSE: COUNTER-LASER',
+ 'CASCO REFORÇADO +15':'HULL REINFORCED +15','ENERGIA MÁXIMA +1':'MAX ENERGY +1','CANHÕES MAIS FORTES':'STRONGER CANNONS','TURBO':'TURBO',
+ // armas, tipos, defesas
+ 'LASER':'LASER','GELO':'ICE','FOGO':'FIRE','RAIO':'BOLT','CORTE':'BLADE','ÁGUA':'WATER','METAL':'METAL','PLANTA':'PLANT','VENTO':'WIND','SOMBRA':'SHADOW','TERRA':'EARTH','DRAGÃO':'DRAGON',
+ 'DESVIAR':'DODGE','ESCUDO':'SHIELD','CONTRA-LASER':'COUNTER-LASER','GOLPE':'STRIKE','TIRO':'SHOT','ONDA':'WAVE',
+ // patentes
+ 'CADETE':'CADET','PILOTO':'PILOT','ATIRADOR':'MARKSMAN','ÁS DO ESPAÇO':'SPACE ACE','LENDA ESTELAR':'STAR LEGEND',
+ // naves e facções
+ 'FALCÃO':'FALCON','BÚFALO':'BISON','PEQUENA E RÁPIDA':'Small and fast','GRANDE E RESISTENTE':'Big and tough',
+ 'VESPAS RUBRAS':'CRIMSON WASPS','ARRAIAS AZUIS':'BLUE RAYS','BESOUROS DOURADOS':'GOLDEN BEETLES','ESPECTROS VERDES':'GREEN WRAITHS',
+ // sistemas e planetas
+ 'SISTEMA HELIOS':'HELIOS SYSTEM','SISTEMA ANTARES':'ANTARES SYSTEM','SISTEMA SIRIUS':'SIRIUS SYSTEM','SISTEMA AMETHYSTOS':'AMETHYSTOS SYSTEM','SISTEMA EREBUS':'EREBUS SYSTEM',
+ 'AURORA':'AURORA','ÍCARO':'ICARUS','FAETONTE':'PHAETHON','VULCANO':'VULCAN','IGNIS':'IGNIS','FERRUM':'FERRUM','TALASSA':'THALASSA','TRITÃO':'TRITON','BÓREAS':'BOREAS',
+ 'SELENE':'SELENE','ARIADNE':'ARIADNE','CÉRBERO':'CERBERUS','ECLIPSE':'ECLIPSE','NYX':'NYX','TÁRTARO':'TARTARUS',
+ // perigos da viagem
+ 'CHUVA DE METEOROS':'METEOR SHOWER','NUVENS DE GÁS':'GAS CLOUDS','BLOCOS DE GELO':'ICE BLOCKS','DRONES KAMIKAZE':'KAMIKAZE DRONES','LASER GIRATÓRIO':'SWEEPING LASER',
+ 'BALEIA ESPACIAL':'SPACE WHALE','CRUZADORES':'CRUISERS',
+ // monstros
+ 'ONI':'ONI','TENGU':'TENGU','YUKINKO':'YUKINKO','KAPPA':'KAPPA','KASA-OBAKE':'KASA-OBAKE','CHOCHIN-OBAKE':'CHOCHIN-OBAKE',
+ 'PIRATA':'PIRATE','NAU CAVEIRA':'SKULL GALLEON','CABEÇA':'HEAD','CABEÇA DOURADA':'GOLDEN HEAD',
+ 'ESCARAVELHO BLINDADO':'ARMORED SCARAB','SALAMANDRA SOLAR':'SOLAR SALAMANDER','LESMA CORROSIVA':'CORROSIVE SLUG','ROBÔ CAÇADOR':'HUNTER DROID',
+ 'FLOR DEVORADORA':'DEVOURER BLOOM','VERME DAS DUNAS':'DUNE WORM','ESPECTRO VELADO':'VEILED SPECTER','ECTOPLASMA':'ECTOPLASM','MÚMIA ESTELAR':'STAR MUMMY',
+ 'ARMADURA ASSOMBRADA':'HAUNTED ARMOR','ABÓBORA MALDITA':'CURSED PUMPKIN','VELA FANTASMA':'PHANTOM CANDLE','MEDUSA CÓSMICA':'COSMIC MEDUSA',
+ 'GOLEM DE CRISTAL':'CRYSTAL GOLEM','OLHO VIGIA':'WATCHER EYE','DRONE VESPA':'WASP DRONE','CENTOPEIA DE GUERRA':'WAR CENTIPEDE',
+ 'CONSTELAÇÃO YOKAI':'YOKAI CONSTELLATION','DESERTO ESTELAR':'STAR DESERT','NEBULOSA ASSOMBRADA':'HAUNTED NEBULA',
+ // golpes
+ 'SOCO DE PEDRA':'STONE FIST','CLAVA GIRATÓRIA':'SPINNING CLUB','BRADO DE GUERRA':'WAR CRY','GOLPE DE GARRAS':'TALON STRIKE','VENTANIA':'GALE',
+ 'PENAS-LÂMINA':'BLADE FEATHERS','LANÇA DE GELO':'ICE LANCE','NEVASCA':'BLIZZARD','TOQUE GLACIAL':'GLACIAL TOUCH','JATO DE PRESSÃO':'PRESSURE JET',
+ 'ONDA GIGANTE':'GIANT WAVE','INVESTIDA':'CHARGE','SALTO SOMBRIO':'SHADOW LEAP','LÍNGUA-CHICOTE':'TONGUE WHIP','TEMPESTADE DE PAPEL':'PAPER STORM',
+ 'BOLA DE FOGO':'FIREBALL','LABAREDA':'FLARE','LÍNGUA EM BRASA':'EMBER TONGUE','CANHÃO':'CANNON','ABORDAGEM':'BOARDING','RAJADA':'VOLLEY',
+ 'CANHÃO DUPLO':'TWIN CANNON','BOMBARDEIO':'BARRAGE','ARPÃO':'HARPOON','SOPRO DE FOGO':'FIRE BREATH','MORDIDA':'BITE','PÉROLA DE RAIO':'THUNDER PEARL',
+ 'CHIFRADA':'HORN CHARGE','RAJADA DE QUITINA':'CHITIN BURST','ZUMBIDO SÔNICO':'SONIC BUZZ','LÍNGUA DE FOGO':'FIRE TONGUE','ONDA DE CALOR':'HEAT WAVE',
+ 'GOLPE DE CAUDA':'TAIL STRIKE','JATO CORROSIVO':'CORROSIVE SPIT','MAR DE ÁCIDO':'ACID SEA','ENGOLFAR':'ENGULF','TIRO DE LASER':'LASER SHOT',
+ 'SOCO DE AÇO':'STEEL FIST','PULSO DE PLASMA':'PLASMA PULSE','MORDIDA VORAZ':'RAVENOUS BITE','SEMENTES-PROJÉTIL':'SEED SHOT','NUVEM DE ESPOROS':'SPORE CLOUD',
+ 'EMBOSCADA':'AMBUSH','TEMPESTADE DE AREIA':'SANDSTORM','RAJADA DE AREIA':'SAND BLAST','LAMENTO':'WAIL','INVESTIDA ETÉREA':'PHASE STRIKE',
+ 'BOLA DE ECTOPLASMA':'ECTO ORB','TOQUE GELADO':'CHILL TOUCH','CHUVA DE ECTOPLASMA':'ECTO RAIN','BOLHA ESPECTRAL':'SPECTRAL BUBBLE','ATADURAS':'BANDAGE LASH',
+ 'MALDIÇÃO':'CURSE','POEIRA ANTIGA':'ANCIENT DUST','GOLPE DE ESPADA':'SWORD SLASH','ESCUDO VOADOR':'FLYING SHIELD','GRITO DE FERRO':'IRON HOWL',
+ 'SEMENTES MALDITAS':'CURSED SEEDS','RISADA MACABRA':'EERIE LAUGH','CERA FERVENTE':'BOILING WAX','CHAMA AZUL':'BLUE FLAME','TENTÁCULO':'TENTACLE',
+ 'DESCARGA':'SHOCK','BOLHA ÁCIDA':'ACID BUBBLE','SOCO DE CRISTAL':'CRYSTAL FIST','ESTILHAÇOS':'SHARDS','TEMPESTADE DE GELO':'ICE STORM',
+ 'OLHAR HIPNÓTICO':'HYPNOTIC GAZE','RAIO ÓPTICO':'OPTIC BEAM','FERRÃO':'STINGER','ENXAME':'SWARM','MÍSSIL':'MISSILE',
+ 'PINÇA DE FERRO':'IRON PINCER','ATAQUE DAS MIL PERNAS':'THOUSAND-LEG RUSH','JATO DE AREIA':'SAND JET',
+ 'SALTO ESMAGADOR':'CRUSHING LEAP','AÇOITE DE TENTÁCULOS':'TENDRIL LASH','PINÇA TRITURADORA':'CRUSHER CLAW','MERGULHO RASANTE':'DIVE STRIKE',
+ 'ARÍETE':'BATTERING RAM','CHICOTE DE CAUDA':'TAIL WHIP','GIRO DE LÂMINAS':'BLADE SPIN','CONSTRIÇÃO':'CONSTRICT','RAJADA DE ESPINHOS':'SPINE BURST',
+ 'GRANIZO':'HAILSTORM','MAREMOTO':'TIDAL WAVE','ESTILHAÇOS DE AÇO':'STEEL SHRAPNEL','PULSO MAGNÉTICO':'MAGNETIC PULSE','SARAIVADA DE ESPINHOS':'THORN VOLLEY',
+ 'ESPOROS TÓXICOS':'TOXIC SPORES','LÂMINA DE AR':'AIR BLADE','FURACÃO':'HURRICANE','RAIO SOMBRIO':'SHADOW BEAM','NÉVOA ESCURA':'DARK MIST',
+ 'ROCHA CADENTE':'FALLING ROCK','TERREMOTO':'EARTHQUAKE'};
+// criaturas geradas: em inglês, o elemento vem antes (VOID KRAKEN)
+(()=>{const N=['ORB','DRIFTER','CARAPACE','HARPY','FUNGOID','MONOLITH','WYRM','PULSAR','KRAKEN','LEVIATHAN'],
+  O=['INFERNO','CRYO','ABYSSAL','STEEL','THORN','STORM','VOID','BASALT'],
+  PN=['ORBE','DERIVANTE','CARAPAÇA','HARPIA','FUNGOIDE','MONÓLITO','SERPE','PULSAR','KRAKEN','LEVIATÃ'],
+  PO=['DE FOGO','DE GELO','DO ABISMO','DE AÇO','DE ESPINHOS','DA TORMENTA','DO VÁCUO','DE BASALTO'];
+  PN.forEach((p,i)=>PO.forEach((o,j)=>{EN[p+' '+o]=O[j]+' '+N[i]}))})();
+const LRULES=[
+ [/^PLANETA (\d+): (.+?)( - LIBERTADO)?$/,m=>'PLANET '+m[1]+': '+L(m[2])+(m[3]?' - LIBERATED':'')],
+ [/^PLANETA (.+)$/,m=>'PLANET '+L(m[1])],
+ [/^NAVE (.+?): (.+)$/,m=>'SHIP '+L(m[1])+': '+L(m[2]).toUpperCase()],
+ [/^ACERTOS (\d+)\/(\d+)$/,m=>'HITS '+m[1]+'/'+m[2]],
+ [/^RUMO A (.+?): (.+)$/,m=>'HEADING TO '+L(m[1])+': '+m[2].split(' E ').map(L).join(' AND ')],
+ [/^MEDALHA DE PONTARIA! (\d+) ACERTOS$/,m=>'ACCURACY MEDAL! '+m[1]+' HITS'],
+ [/^ACERTOS: (\d+) DE (\d+) PARA A MEDALHA$/,m=>'HITS: '+m[1]+' OF '+m[2]+' FOR THE MEDAL'],
+ [/^CABEÇA DE (.+)$/,m=>L(m[1])+' HEAD'],
+ [/^GUARDIÃO (.+)$/,m=>'GUARDIAN '+L(m[1])],
+ [/^SUPER (.+)$/,m=>'SUPER '+L(m[1])],
+ [/^(.+) NA NOSSA COLA!$/,m=>L(m[1])+' ON OUR TAIL!'],
+ [/^(.+) CONGELADO!$/,m=>L(m[1])+' FROZEN!'],
+ [/^(.+) ESTÁ CARREGANDO!$/,m=>L(m[1])+' IS CHARGING!'],
+ [/^(.+) SE DEFENDE$/,m=>L(m[1])+' DEFENDS'],
+ [/^(.+) SE CUROU!$/,m=>L(m[1])+' HEALED!'],
+ [/^(.+?)(!+)$/,m=>L(m[1])+m[2]],
+ [/^(.+) ([+-]\d+)$/,m=>L(m[1])+' '+m[2]]];
+const LCACHE=new Map();
+function L(s){s=String(s);if(LANG!=='en')return s;const u=s.toUpperCase();if(EN[u]!==undefined)return EN[u];
+  if(LCACHE.has(u))return LCACHE.get(u);let r=s;for(const[re,f]of LRULES){const m=u.match(re);if(m){r=f(m);break}}LCACHE.set(u,r);return r}
+const tt=(pt,en)=>LANG==='en'?en:pt;
+function setLang(l){LANG=l;store.set('pe_lang',l);LCACHE.clear();document.documentElement.lang=l==='en'?'en':'pt-BR';
+  const r=document.getElementById('rotT');if(r)r.textContent=tt('Gire o celular para jogar','Turn your phone sideways to play')}
 // ------------------------------------------------------------ fonte 5×7
 const FONT={};(()=>{const d={' ':'0000000000','%':'2313086462','!':'00005F0000','\'':'0005030000','(':'001C224100',')':'0041221C00','+':'08083E0808',
 ',':'0050300000','-':'0808080808','.':'0060600000','/':'2010080402','0':'3E5149453E','1':'00427F4000','2':'4261514946','3':'2141454B31',
@@ -360,7 +458,7 @@ const ACC={'Á':['A','a'],'À':['A','g'],'Â':['A','c'],'Ã':['A','t'],'É':['E'
 'Ô':['O','c'],'Õ':['O','t'],'Ú':['U','a'],'Ç':['C','z']};
 const ACCPX={a:[[3,-3],[2,-2]],g:[[1,-3],[2,-2]],c:[[2,-3],[1,-2],[3,-2]],t:[[0,-2],[1,-3],[2,-3],[3,-2],[4,-3]],z:[[2,7],[1,8],[2,8]]};
 function text(str,x,y,col='#fff',s=1,align='left',shadow=true){
-  str=String(str).toUpperCase();const w=str.length*6*s-s;if(align==='center')x-=w/2;else if(align==='right')x-=w;x=Math.round(x);y=Math.round(y);
+  str=String(L(str)).toUpperCase();const w=str.length*6*s-s;if(align==='center')x-=w/2;else if(align==='right')x-=w;x=Math.round(x);y=Math.round(y);
   const draw=(ox,oy,c)=>{ctx.fillStyle=c;for(let i=0;i<str.length;i++){let ch=str[i],acc=null;if(ACC[ch]){acc=ACC[ch][1];ch=ACC[ch][0]}
     const g=FONT[ch];const bx=ox+i*6*s;if(g)for(let cx=0;cx<5;cx++)for(let cy=0;cy<7;cy++)if(g[cx]>>cy&1)ctx.fillRect(bx+cx*s,oy+cy*s,s,s);
     if(acc)for(const p of ACCPX[acc])ctx.fillRect(bx+p[0]*s,oy+p[1]*s,s,s)}};
@@ -410,30 +508,30 @@ const sfx={
    tone(tt,mf(n),d,0.13,0.25);tone(tt,mf(n-12),d,0.12,'triangle');return tt+d},t)}};
 function toggleSound(){soundOn=!soundOn;store.set('pe_sound',soundOn);if(MUS.gain)MUS.gain.gain.setValueAtTime(soundOn?0.9:0,AC.currentTime);if(sfxGain)sfxGain.gain.setValueAtTime(soundOn?0.35:0,AC.currentTime);
   document.getElementById('bSound').style.opacity=soundOn?1:0.4}
-// ------------------------------------------------------------ trilha orquestral original (sintetizada): metais, cordas, tímpanos
+// ------------------------------------------------------------ trilha original: sintetizador 16 bits, mi menor, 140 bpm
 const NOTE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};const nm=s=>{const m=s.match(/^([A-G])(#|b)?(\d)$/);return 12*(+m[3]+1)+NOTE[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)};
 const MUS={on:false,gain:null,timer:null,t0:0,idx:0,loop:0};
+const SCH={Em:[40,43,47],C:[36,40,43],D:[38,42,45],B:[35,39,42],Am:[33,36,40],E:[40,44,47],G:[43,47,50]};
 const MSONG=(()=>{const bars=[
-  // A — chamada heroica, em ritmo de marcha
-  ['C5:.75 G4:.25 C5:.5 E5:.5 G5:2','C'],['A5:.75 G5:.25 F5:.5 A5:.5 C6:2','F'],['D6:.75 C6:.25 Bb5:.5 A5:.5 F5:1 G5:1','Bb'],['G5:2 D5:.5 E5:.5 F5:.5 G5:.5','G'],
-  ['E6:.75 D6:.25 C6:.5 G5:.5 E5:2','C'],['F5:.5 G5:.5 A5:.5 C6:.5 F6:1.5 E6:.5','F'],['Eb6:1.5 C6:.5 D6:1.5 Bb5:.5','Ab Bb'],['C6:3 G5:.5 B5:.5','C'],
-  // B — a aventura acelera e o tema volta em triunfo
-  ['A5:.5 C6:.5 F6:1 E6:.5 D6:.5 C6:1','F'],['G5:.5 C6:.5 E6:1 D6:.5 C6:.5 G5:1','C'],['F5:.5 Bb5:.5 D6:1 C6:.5 Bb5:.5 A5:1','Bb'],['G5:.5 B5:.5 D6:.5 G6:.5 F6:1 D6:1','G'],
-  ['C6:.75 G5:.25 C6:.5 E6:.5 G6:2','C'],['A6:.75 G6:.25 F6:.5 A6:.5 C7:2','F'],['C7:.75 Bb6:.25 Ab6:.5 C7:.5 D7:1 F6:1','Ab Bb'],['E6:1 G6:1 C7:2','C']];
-  const CH={C:[48,52,55],F:[41,45,48],Bb:[46,50,53],G:[43,47,50],Ab:[44,48,51]};
-  const ev=[];let beat=0;bars.forEach(([m,c],bi)=>{let b=beat;const B=bi>=8;
-    for(const tk of m.split(' ')){const[n,d]=tk.split(':');const nn=nm(n),dd=parseFloat(d);ev.push({t:b,k:'pno',n:nn,d:dd,v:0.24});
-      if(B&&bi>=12)ev.push({t:b,k:'pno',n:nn-12,d:dd,v:0.13});else if(!B)ev.push({t:b,k:'pno',n:nn-12,d:dd,v:0.07});b+=dd}
-    const cs=c.split(' '),half=4/cs.length;
-    cs.forEach((cn,ci)=>{const ch=CH[cn];let r=ch[0];while(r>47)r-=12;while(r<36)r+=12;const st=ch.map(n=>{while(n<55)n+=12;while(n>67)n-=12;return n}).sort((a,b)=>a-b);
-      for(let q=0;q<half;q++){const t=beat+ci*half+q;
-        if(q%2===0){ev.push({t,k:'pno',n:r,d:1,v:0.15});ev.push({t,k:'pno',n:r-12,d:1,v:0.11})}else ev.push({t,k:'pno',n:r+7,d:1,v:0.1});
-        for(const n of st)ev.push({t:t+0.5,k:'pno',n,d:0.4,v:0.055});
-        if(B)ev.push({t:t+0.5,k:'snr',v:q%2?0.05:0.03})}
-      if(B)ev.push({t:beat+ci*half,k:'pad',ch:ch.map(n=>n+12),d:half})});
-    if(bi===7){for(let r=0;r<8;r++)ev.push({t:beat+2+r*0.25,k:'roll'})}
-    if(B||bi%4===0)ev.push({t:beat,k:'timp',n:CH[cs[0]][0]-12});if(bi===8||bi===12||bi===15)ev.push({t:beat,k:'cym'});beat+=4});
-  return{ev,len:beat,spb:60/116}})();
+  // A — tema: chamada tensa e épica
+  ['E5:1.5 B4:.5 E5:.5 F#5:.5 G5:1','Em'],['G5:.5 F#5:.5 E5:.5 G5:.5 C6:2','C'],['A5:1.5 F#5:.5 D5:1 A5:1','D'],['F#5:2 D#5:1 B4:1','B'],
+  ['E5:1.5 B4:.5 E5:.5 F#5:.5 G5:1','Em'],['A5:.5 G5:.5 E5:.5 G5:.5 C6:1.5 B5:.5','C'],['A5:1 F#5:.5 A5:.5 D6:1.5 C6:.5','D'],['B5:3 D#6:.5 F#6:.5','B'],
+  // B — o tema sobe e a batida fecha
+  ['E6:1.5 D6:.5 C6:1 A5:1','Am'],['B5:1.5 G5:.5 E5:2','Em'],['G5:.5 A5:.5 B5:.5 C6:.5 E6:1.5 D6:.5','C'],['D6:1.5 C6:.5 A5:1 F#5:1','D'],
+  ['C6:1.5 B5:.5 A5:1 E6:1','Am'],['G6:1.5 F#6:.5 E6:1 B5:1','Em'],['B5:1 D#6:1 F#6:1 A6:1','B'],['B6:2 F#6:1 D#6:1','B']];
+  const ev=[];let beat=0;bars.forEach(([m,c],bi)=>{const B=bi>=8,intro=bi<4;let b=beat;
+    for(const tk of m.split(' ')){const[n,d]=tk.split(':');const nn=nm(n),dd=parseFloat(d);ev.push({t:b,k:'lead',n:nn,d:dd,v:B?0.075:0.065});
+      if(B)ev.push({t:b,k:'lead2',n:nn-12,d:dd,v:0.03});b+=dd}
+    const ch=SCH[c],r=ch[0];
+    for(let e=0;e<8;e++)ev.push({t:beat+e*0.5,k:'bass',n:(e%2?r:r-12),d:0.45,v:0.11});
+    ev.push({t:beat,k:'pad',ch:ch.map(n=>n+12),d:4});
+    if(!intro){const tones=[ch[0]+24,ch[1]+24,ch[2]+24,ch[0]+36];for(let q=0;q<16;q++)ev.push({t:beat+q*0.25,k:'arp',n:tones[(B?[0,1,2,3,2,1]:[0,1,2,1])[q%(B?6:4)]],v:B?0.028:0.022})}
+    for(let q=0;q<8;q++)ev.push({t:beat+q*0.5,k:'hat',v:q%2?0.05:0.03});
+    ev.push({t:beat,k:'kick'});ev.push({t:beat+2,k:'kick'});if(!intro){ev.push({t:beat+2.5,k:'kick'});ev.push({t:beat+1,k:'snr',v:0.12});ev.push({t:beat+3,k:'snr',v:0.12})}
+    if(B&&bi%2)ev.push({t:beat+3.5,k:'kick'});
+    if(bi===7||bi===15)for(let q=0;q<4;q++)ev.push({t:beat+3+q*0.25,k:'snr',v:0.06+q*0.03});
+    if(bi===0||bi===8)ev.push({t:beat,k:'cym'});beat+=4});
+  ev.sort((a,b)=>a.t-b.t);return{ev,len:beat,spb:60/140}})();
 function snare(t,v,dest){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=2200;f.Q.value=0.8;const g=AC.createGain();
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.12);s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+0.14)}
 function piano(t,f,d,v,dest){const len=clamp(3.4-Math.log2(f/110)*0.55,1.1,4.2),rel=Math.min(len,d+0.7);
@@ -453,32 +551,65 @@ function timp(t,f,v,dest){const o=AC.createOscillator(),g=AC.createGain();o.type
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.9);o.connect(g);g.connect(dest);o.start(t);o.stop(t+1)}
 function cym(t,v,dest){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=5000;const g=AC.createGain();
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+2.2);s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+2.3)}
+// sintetizadores da trilha
+function synLead(t,f,d,v,dest,soft){const g=AC.createGain(),fl=AC.createBiquadFilter();fl.type='lowpass';fl.Q.value=3;
+  fl.frequency.setValueAtTime(Math.min(14000,f*(soft?3:9)),t);fl.frequency.exponentialRampToValueAtTime(Math.min(9000,f*(soft?2:3.5)),t+Math.min(0.4,d));
+  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=5.5;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*0.005,t+Math.min(0.35,d));lfo.connect(lg);
+  for(const[ty,det,a]of soft?[['triangle',0,1],['sawtooth',6,0.3]]:[['square',0,0.55],['sawtooth',7,0.6]]){const o=AC.createOscillator(),og=AC.createGain();o.type=ty;o.frequency.value=f;o.detune.value=det;
+    lg.connect(o.frequency);og.gain.value=a;o.connect(og);og.connect(fl);o.start(t);o.stop(t+d+0.2)}
+  lfo.start(t);lfo.stop(t+d+0.2);const rel=Math.max(0.03,d-0.04);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.012);g.gain.setValueAtTime(v*0.85,t+rel);g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.15);
+  fl.connect(g);g.connect(dest);if(MUS.dly)g.connect(MUS.dly)}
+function synBass(t,f,d,v,dest){const g=AC.createGain(),fl=AC.createBiquadFilter();fl.type='lowpass';fl.Q.value=6;
+  fl.frequency.setValueAtTime(1500,t);fl.frequency.exponentialRampToValueAtTime(220,t+d);
+  for(const[ty,m,a]of[['sawtooth',1,0.7],['square',0.5,0.5]]){const o=AC.createOscillator(),og=AC.createGain();o.type=ty;o.frequency.value=f*m;og.gain.value=a;o.connect(og);og.connect(fl);o.start(t);o.stop(t+d+0.05)}
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(v*0.3,t+d*0.8);g.gain.linearRampToValueAtTime(0,t+d+0.03);fl.connect(g);g.connect(dest)}
+function synArp(t,f,v,dest){const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type='square';o.frequency.value=f;
+  fl.type='lowpass';fl.frequency.value=2600;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0005,t+0.13);
+  o.connect(fl);fl.connect(g);g.connect(dest);if(MUS.dly)g.connect(MUS.dly);o.start(t);o.stop(t+0.15)}
+function synKick(t,v,dest){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(42,t+0.13);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.32);o.connect(g);g.connect(dest);o.start(t);o.stop(t+0.34)}
+function synHat(t,v,dest){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=7500;const g=AC.createGain();
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.045);s.connect(f);f.connect(g);g.connect(dest);s.start(t,Math.random()*0.5);s.stop(t+0.05)}
+function synSnare(t,v,dest){snare(t,v,dest);const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(240,t);o.frequency.exponentialRampToValueAtTime(140,t+0.08);
+  g.gain.setValueAtTime(v*0.8,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.1);o.connect(g);g.connect(dest);o.start(t);o.stop(t+0.12)}
+function synPad(t,fs,d,v,dest){for(const f of fs)for(const det of[-9,9]){const o=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=f;o.detune.value=det;
+  fl.type='lowpass';fl.frequency.value=900;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+0.25);g.gain.setValueAtTime(v,t+Math.max(0.3,d-0.15));g.gain.linearRampToValueAtTime(0,t+d+0.2);
+  o.connect(fl);fl.connect(g);g.connect(dest);o.start(t);o.stop(t+d+0.25)}}
+// eco rítmico (colcheia pontuada) e sala, compartilhados pela trilha e pelas vinhetas
+function musBus(G,spb){try{const n=Math.floor(AC.sampleRate*1.6),ir=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const dd=ir.getChannelData(c);for(let i=0;i<n;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}
+  const cv2=AC.createConvolver();cv2.buffer=ir;const rg=AC.createGain();rg.gain.value=0.18;cv2.connect(rg);rg.connect(G);MUS.rev=cv2}catch(_){MUS.rev=null}
+  try{const dl=AC.createDelay(2);dl.delayTime.value=spb*0.75;const fb=AC.createGain();fb.gain.value=0.32;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3000;
+  const wet=AC.createGain();wet.gain.value=0.22;dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(G);if(MUS.rev)wet.connect(MUS.rev);MUS.dly=dl}catch(_){MUS.dly=null}}
+function musEvent(e,t,spb,G){const d=(e.d||1)*spb;
+  if(e.k==='lead')synLead(t,mf(e.n),d,e.v,G);else if(e.k==='lead2')synLead(t,mf(e.n),d,e.v,G,1);else if(e.k==='bass')synBass(t,mf(e.n),d,e.v,G);
+  else if(e.k==='arp')synArp(t,mf(e.n),e.v,G);else if(e.k==='pad')synPad(t,e.ch.map(mf),d,0.012,G);else if(e.k==='kick')synKick(t,e.v||0.5,G);
+  else if(e.k==='snr')synSnare(t,e.v,G);else if(e.k==='hat')synHat(t,e.v,G);else if(e.k==='cym')cym(t,0.09,G)}
 function musicTick(){if(!MUS.on||!AC)return;const S2=MSONG;const ahead=AC.currentTime+0.3;
-  for(let guard=0;guard<80;guard++){const e=S2.ev[MUS.idx];const t=MUS.t0+(MUS.loop*S2.len+e.t)*S2.spb;if(t>ahead)break;
-    if(t>AC.currentTime-0.05){const d=(e.d||1)*S2.spb;const G=MUS.gain;
-      if(e.k==='pno')piano(t,mf(e.n),d,e.v,G);else if(e.k==='mel')brass(t,mf(e.n),d*0.95,0.07,G);else if(e.k==='pad')strings(t,e.ch.map(n=>mf(n+12)),d,0.007,G);
-      else if(e.k==='bass')brass(t,mf(e.n),d*0.9,0.05,G);else if(e.k==='timp')timp(t,mf(e.n),0.35,G);else if(e.k==='roll')timp(t,mf(43),0.12,G);else if(e.k==='cym')cym(t,0.12,G);else if(e.k==='snr')snare(t,e.v,G)}
+  for(let guard=0;guard<120;guard++){const e=S2.ev[MUS.idx];const t=MUS.t0+(MUS.loop*S2.len+e.t)*S2.spb;if(t>ahead)break;
+    if(t>AC.currentTime-0.05)musEvent(e,t,S2.spb,MUS.gain);
     MUS.idx++;if(MUS.idx>=S2.ev.length){MUS.idx=0;MUS.loop++}}}
 setInterval(musicTick,60);
-function startMusic(){if(!AC||MUS.on)return;MUS.gain=AC.createGain();MUS.gain.gain.value=soundOn?0.9:0;MUS.gain.connect(AC.destination);try{const n=Math.floor(AC.sampleRate*2.4),ir=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const dd=ir.getChannelData(c);for(let i=0;i<n;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}const cv2=AC.createConvolver();cv2.buffer=ir;const rg=AC.createGain();rg.gain.value=0.32;cv2.connect(rg);rg.connect(MUS.gain);MUS.rev=cv2}catch(_){MUS.rev=null}MUS.on=true;MUS.idx=0;MUS.loop=0;MUS.t0=AC.currentTime+0.15;musicTick()}
-// vinhetas: fanfarra de planeta, fanfarra grande (sistema e final) e fim de jogo
+function startMusic(){if(!AC||MUS.on)return;MUS.gain=AC.createGain();MUS.gain.gain.value=soundOn?0.9:0;MUS.gain.connect(AC.destination);musBus(MUS.gain,MSONG.spb);
+  MUS.on=true;MUS.idx=0;MUS.loop=0;MUS.t0=AC.currentTime+0.15;musicTick()}
+// vinhetas: planeta libertado, fim de sistema / vitória final, fim de jogo
 const JINGLES={
- small:{bpm:132,len:7,mel:[[0,'G4',.33],[.33,'C5',.33],[.67,'E5',.33],[1,'G5',1],[2,'E5',.5],[2.5,'G5',.5],[3,'C6',3]],
-   ch:[[1,'C',1],[2,'F',1],[3,'C',3.5]],roll:2.25,cym:[3]},
- big:{bpm:126,len:13,mel:[[0,'G4',.33],[.33,'C5',.33],[.67,'E5',.33],[1,'G5',1.5],[2.5,'E5',.5],[3,'G5',.5],[3.5,'A5',.5],[4,'Bb5',1],[5,'A5',.5],[5.5,'F5',.5],[6,'C6',.5],[6.5,'Eb6',.5],[7,'D6',.5],[7.5,'F6',.5],[8,'G6',4]],
-   ch:[[1,'C',1.5],[2.5,'C',1.5],[4,'Bb',1],[5,'F',1],[6,'Ab',1],[7,'Bb',1],[8,'C',4.5]],roll:7.25,cym:[1,8]},
- over:{bpm:66,len:10,piano:1,mel:[[0,'E5',1],[1,'D5',1],[2,'C5',1],[3,'B4',1.5],[4.5,'C5',.5],[5,'A4',3.5]],
-   ch:[[0,'Am',1],[1,'Dm',1],[2,'Am',1],[3,'E',2],[5,'Am',4]]}};
-const JCH={C:[48,52,55],F:[41,45,48],Bb:[46,50,53],Ab:[44,48,51],G:[43,47,50],Am:[45,48,52],Dm:[38,41,45],E:[40,44,47]};
+ small:{bpm:140,len:8,mel:[[0,'B4',.25],[.25,'E5',.25],[.5,'G5',.25],[.75,'B5',.75],[1.5,'A5',.5],[2,'B5',.5],[2.5,'D6',.5],[3,'E6',3.5]],
+   ch:[[0,'Em',1.5],[1.5,'D',1.5],[3,'E',4]],kick:[0,1.5,3],roll:2.5,cym:[3]},
+ big:{bpm:132,len:13,mel:[[0,'B4',.25],[.25,'E5',.25],[.5,'G5',.25],[.75,'B5',1.25],[2,'A5',.5],[2.5,'B5',.5],[3,'C6',1],[4,'B5',.5],[4.5,'A5',.5],[5,'G5',.5],[5.5,'A5',.5],
+   [6,'B5',.5],[6.5,'D#6',.5],[7,'F#6',.5],[7.5,'A6',.5],[8,'B6',.5],[8.5,'G#6',.5],[9,'E6',3.5]],
+   ch:[[0,'Em',2],[2,'C',2],[4,'D',2],[6,'B',2],[8,'E',4.5]],kick:[0,1,2,3,4,5,6,7,8],roll:7,cym:[0,8]},
+ over:{bpm:70,len:10,soft:1,mel:[[0,'B5',1],[1,'A5',1],[2,'G5',1],[3,'F#5',1.5],[4.5,'G5',.5],[5,'E5',4]],
+   ch:[[0,'Em',1],[1,'Am',1],[2,'C',1],[3,'B',2],[5,'Em',4.5]]}};
 function playJingle(name,delay=0){if(!AC)return;const J=JINGLES[name],spb=60/J.bpm;stopMusic(0.2);
-  const G=AC.createGain();G.gain.value=soundOn?0.9:0;G.connect(AC.destination);try{const n=Math.floor(AC.sampleRate*2),ir=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const dd=ir.getChannelData(c);for(let i=0;i<n;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}const cv2=AC.createConvolver();cv2.buffer=ir;const rg=AC.createGain();rg.gain.value=0.3;cv2.connect(rg);rg.connect(G);MUS.rev=cv2}catch(_){MUS.rev=null}
+  const G=AC.createGain();G.gain.value=soundOn?0.9:0;G.connect(AC.destination);musBus(G,spb);
   const t0=AC.currentTime+0.06+delay,T=b=>t0+b*spb;MUS.blockUntil=t0+J.len*spb;
-  for(const[b,n,d]of J.mel){const f=mf(nm(n));if(J.piano){piano(T(b),f,d*spb,0.22,G);piano(T(b),f/2,d*spb,0.06,G)}else{brass(T(b),f,d*spb*0.95,0.085,G);piano(T(b),f,d*spb,0.14,G)}}
-  for(const[b,c,d]of J.ch){const ch=JCH[c];let r=ch[0];while(r>47)r-=12;while(r<36)r+=12;
-    if(J.piano){piano(T(b),mf(r-12),d*spb,0.09,G);ch.forEach((n,i)=>piano(T(b+0.25*(i+1)),mf(n),(d-0.25*(i+1))*spb,0.05,G))}
-    else{brass(T(b),mf(r-12),d*spb*0.9,0.05,G);ch.forEach(n=>brass(T(b),mf(n+12),d*spb*0.9,0.025,G));strings(T(b),ch.map(n=>mf(n+12)),d*spb,0.008,G);timp(T(b),mf(r-12),0.3,G)}}
-  if(J.roll!=null)for(let r=0;r<6;r++)timp(T(J.roll+r*0.125),mf(43),0.1,G);
-  for(const b of J.cym||[])cym(T(b),0.13,G);
+  for(const[b,n,d]of J.mel){const f=mf(nm(n));synLead(T(b),f,d*spb,J.soft?0.07:0.085,G,J.soft);if(!J.soft)synLead(T(b),f/2,d*spb,0.03,G,1)}
+  for(const[b,c,d]of J.ch){const ch=SCH[c];synPad(T(b),ch.map(n=>mf(n+12)),d*spb,J.soft?0.014:0.012,G);
+    if(!J.soft){const steps=Math.round(d*2);for(let e=0;e<steps;e++)synBass(T(b+e*0.5),mf(e%2?ch[0]:ch[0]-12),0.45*spb,0.11,G)}else synBass(T(b),mf(ch[0]-12),d*spb,0.06,G)}
+  for(const b of J.kick||[])synKick(T(b),0.5,G);
+  if(J.roll!=null)for(let r=0;r<4;r++)synSnare(T(J.roll+r*0.125),0.06+r*0.025,G);
+  for(const b of J.cym||[])cym(T(b),0.1,G);
   setTimeout(()=>{try{G.disconnect()}catch(e){}},(delay+J.len*spb+3)*1000)}
 function stopMusic(fade=0.8){if(!MUS.on||!AC)return;MUS.on=false;const g=MUS.gain;g.gain.setValueAtTime(g.gain.value,AC.currentTime);g.gain.linearRampToValueAtTime(0,AC.currentTime+fade);setTimeout(()=>{try{g.disconnect()}catch(e){}},fade*1000+200)}
 function wantMusic(){const should=['title','map','victory'].includes(state)&&AC.currentTime>=(MUS.blockUntil||0);if(should&&!MUS.on)startMusic();else if(!should&&MUS.on)stopMusic()}
@@ -525,8 +656,8 @@ function drawCandle(A){A.poly([[16,0],[21,8],[19,12],[13,12],[11,8]],'!#ffe060')
 const MON=[];
 YOKAI.forEach((y,i)=>MON.push({name:y[0],weak:y[1],resist:y[2],spr:YOKAI_SPR[i],col:['#e04030','#d84838','#eaf6ff','#58c058','#d83838','#f0a040'][i]}));
 MON[6]={name:'PIRATA',weak:-1,resist:-1,spr:PIRATE,col:'#9098b0'};MON[7]={name:'NAU CAVEIRA',weak:-1,resist:-1,spr:SHIPBOSS};MON[8]={name:'CABEÇA',weak:-1,resist:-1};
-[['BESOURO BLINDADO',0,4,drawBeetle],['SALAMANDRA SOLAR',1,2,drawSalamander],['LESMA GOSMENTA',2,5,drawSlug],['ROBÔ CAÇADOR',3,0,drawRobot],['PLANTA CARNÍVORA',4,3,drawPlant],['MINHOCÃO DAS DUNAS',5,1,drawWorm],
- ['FANTASMA DE LENÇOL',0,4,drawSheet],['GELECA ASSOMBRADA',1,5,drawJelly],['MÚMIA ESPACIAL',2,1,drawMummy],['ARMADURA ASSOMBRADA',3,4,drawArmor],['ABÓBORA RISONHA',4,0,drawPumpkin],['VELA FANTASMA',5,2,drawCandle]]
+[['ESCARAVELHO BLINDADO',0,4,drawBeetle],['SALAMANDRA SOLAR',1,2,drawSalamander],['LESMA CORROSIVA',2,5,drawSlug],['ROBÔ CAÇADOR',3,0,drawRobot],['FLOR DEVORADORA',4,3,drawPlant],['VERME DAS DUNAS',5,1,drawWorm],
+ ['ESPECTRO VELADO',0,4,drawSheet],['ECTOPLASMA',1,5,drawJelly],['MÚMIA ESTELAR',2,1,drawMummy],['ARMADURA ASSOMBRADA',3,4,drawArmor],['ABÓBORA MALDITA',4,0,drawPumpkin],['VELA FANTASMA',5,2,drawCandle]]
  .forEach(([nm,wk,rs,fn],i)=>{MON[9+i]={name:nm,weak:wk,resist:rs,spr:withT(paint(32,32,fn)),col:'#ffffff'}});
 const FAMILIES=[{name:'CONSTELAÇÃO YOKAI',ids:[0,1,2,3,4,5]},{name:'DESERTO ESTELAR',ids:[9,10,11,12,13,14]},{name:'NEBULOSA ASSOMBRADA',ids:[15,16,17,18,19,20]}];
 const famOf=n=>n<=5?0:n<=10?1:2;
@@ -603,7 +734,7 @@ const THEMES=[
  {kind:'space',bg:['#100000','#2c0808','#480c10']},
  {kind:'floor',sky:['#081018','#204050','#60a0b0','#e0f8ff'],a:'#e8f4ff',b:'#a8c8e8',hz:'#e0f8ff'}];
 THEMES.forEach((t,i)=>t.name='T'+i);
-const PNAMES=['AURORA','JABUTICABA','PIPOCA','NEBLINA','ÂNCORA','CRISTALINA','MARÉ','TROVÃO','BAMBU','DUNA','GLACIAL','CAVEIRA','ECLIPSE','SOMBRA','JADE'];
+const PNAMES=['AURORA','ÍCARO','FAETONTE','VULCANO','IGNIS','FERRUM','TALASSA','TRITÃO','BÓREAS','SELENE','ARIADNE','CÉRBERO','ECLIPSE','NYX','TÁRTARO'];
 const NP=PNAMES.length;
 const BOSSES={3:'dragon',6:'nau',9:'dragon',12:'nau',15:'dragon'};
 const DRAGON_HEADS={3:3,9:5,15:7};
@@ -614,24 +745,24 @@ function stats(upTo){let hp=Math.round(60*SH().hpM),en=6+SH().enP,atk=0;const we
   return{hp,en,atk,weap,def}}
 const themeOf=n=>THEMES[(n-1)%THEMES.length];
 const ATTACKS={
- 0:[['SOCO DE PEDRA',0],['CLAVA GIRATÓRIA',0],['GRITO TREMENDO',2]],1:[['BICADA',0],['VENTANIA',2],['PENAS AFIADAS',1]],
- 2:[['BOLA DE NEVE',1],['NEVASCA',2],['ABRAÇO GELADO',0]],3:[['JATO D\'ÁGUA',1],['ONDA GIGANTE',2],['CABEÇADA',0]],
- 4:[['PULO DO GUARDA-CHUVA',0],['LÍNGUA ESTICADA',0],['CHUVA DE PAPEL',2]],5:[['BOLA DE FOGO',1],['LABAREDA',2],['LAMBIDA QUENTE',0]],
+ 0:[['SOCO DE PEDRA',0],['CLAVA GIRATÓRIA',0],['BRADO DE GUERRA',2]],1:[['GOLPE DE GARRAS',0],['VENTANIA',2],['PENAS-LÂMINA',1]],
+ 2:[['LANÇA DE GELO',1],['NEVASCA',2],['TOQUE GLACIAL',0]],3:[['JATO DE PRESSÃO',1],['ONDA GIGANTE',2],['INVESTIDA',0]],
+ 4:[['SALTO SOMBRIO',0],['LÍNGUA-CHICOTE',0],['TEMPESTADE DE PAPEL',2]],5:[['BOLA DE FOGO',1],['LABAREDA',2],['LÍNGUA EM BRASA',0]],
  6:[['CANHÃO',1],['ABORDAGEM',0],['RAJADA',1]],7:[['CANHÃO DUPLO',1],['BOMBARDEIO',2],['ARPÃO',0]],8:[['SOPRO DE FOGO',2],['MORDIDA',0],['PÉROLA DE RAIO',1]],
- 9:[['CHIFRADA',0],['RAJADA DE CASCO',1],['ZUMBIDO',2]],10:[['LÍNGUA DE FOGO',1],['ONDA DE CALOR',2],['RABADA',0]],
- 11:[['CUSPE GOSMENTO',1],['MAR DE GOSMA',2],['ABRAÇO MELADO',0]],12:[['TIRO DE LASER',1],['SOCO DE AÇO',0],['PULSO ELÉTRICO',2]],
- 13:[['MORDIDA VERDE',0],['SEMENTES VOADORAS',1],['PERFUME TONTO',2]],14:[['TÚNEL SURPRESA',0],['TEMPESTADE DE AREIA',2],['BOLA DE AREIA',1]],
- 15:[['BUUU!',2],['ATRAVESSADA',0],['BOLA DE ECTOPLASMA',1]],16:[['LAMBIDA GELADA',0],['CHUVA DE GELECA',2],['BOLHA',1]],
- 17:[['FAIXA VOADORA',1],['ABRAÇO DE MÚMIA',0],['POEIRA ANTIGA',2]],18:[['ESPADADA',0],['ESCUDO VOADOR',1],['GRITO DE FERRO',2]],
- 19:[['SEMENTE DE ABÓBORA',1],['CABEÇADA',0],['RISADA ASSUSTADORA',2]],20:[['GOTA DE CERA',1],['CHAMA AZUL',2],['ESBARRÃO',0]],
- 21:[['TENTÁCULO',0],['CHOQUE AQUÁTICO',2],['BOLHA ÁCIDA',1]],22:[['SOCO DE CRISTAL',0],['ESTILHAÇOS',1],['TEMPESTADE DE GELO',2]],
- 23:[['OLHAR HIPNÓTICO',2],['RAIO DO OLHO',1],['TROMBADA',0]],24:[['FERRÃO',0],['ENXAME',2],['MÍSSIL',1]]};
+ 9:[['CHIFRADA',0],['RAJADA DE QUITINA',1],['ZUMBIDO SÔNICO',2]],10:[['LÍNGUA DE FOGO',1],['ONDA DE CALOR',2],['GOLPE DE CAUDA',0]],
+ 11:[['JATO CORROSIVO',1],['MAR DE ÁCIDO',2],['ENGOLFAR',0]],12:[['TIRO DE LASER',1],['SOCO DE AÇO',0],['PULSO DE PLASMA',2]],
+ 13:[['MORDIDA VORAZ',0],['SEMENTES-PROJÉTIL',1],['NUVEM DE ESPOROS',2]],14:[['EMBOSCADA',0],['TEMPESTADE DE AREIA',2],['RAJADA DE AREIA',1]],
+ 15:[['LAMENTO',2],['INVESTIDA ETÉREA',0],['BOLA DE ECTOPLASMA',1]],16:[['TOQUE GELADO',0],['CHUVA DE ECTOPLASMA',2],['BOLHA ESPECTRAL',1]],
+ 17:[['ATADURAS',1],['MALDIÇÃO',0],['POEIRA ANTIGA',2]],18:[['GOLPE DE ESPADA',0],['ESCUDO VOADOR',1],['GRITO DE FERRO',2]],
+ 19:[['SEMENTES MALDITAS',1],['INVESTIDA',0],['RISADA MACABRA',2]],20:[['CERA FERVENTE',1],['CHAMA AZUL',2],['INVESTIDA',0]],
+ 21:[['TENTÁCULO',0],['DESCARGA',2],['BOLHA ÁCIDA',1]],22:[['SOCO DE CRISTAL',0],['ESTILHAÇOS',1],['TEMPESTADE DE GELO',2]],
+ 23:[['OLHAR HIPNÓTICO',2],['RAIO ÓPTICO',1],['INVESTIDA',0]],24:[['FERRÃO',0],['ENXAME',2],['MÍSSIL',1]]};
 // ---- gerador de criaturas: 10 formatos × 8 tipos = 80 monstros originais, cada um com nome e golpes próprios
-const GEN_NOUN=['BOLOTA','MEDUSINHA','CARANGO','PASSARÃO','COGUMELO','CUBÃO','MINHOCA','ESTRELÃO','POLVINHO','BAIACU'];
-const GEN_OF=['DE FOGO','DE GELO','D\'ÁGUA','DE METAL','DE MUSGO','DO VENTO','DA SOMBRA','DE PEDRA'];
-const GEN_BODY=['PULO ESMAGADOR','TENTACULADA','PINÇADA','BICADA','CABEÇADA','TROMBADA','CHICOTADA','GIRO ESTELAR','ABRAÇO DE POLVO','ESPINHADA'];
-const GEN_TA=[[['BOLA DE FOGO',1],['ONDA DE CALOR',2]],[['GRANIZO',1],['NEVASCA',2]],[['JATO D\'ÁGUA',1],['MAREMOTO',2]],[['PARAFUSO VOADOR',1],['CHOQUE METÁLICO',2]],
- [['ESPINHOS',1],['PÓLEN TONTO',2]],[['LÂMINA DE AR',1],['FURACÃO',2]],[['RAIO SOMBRIO',1],['NÉVOA ESCURA',2]],[['PEDRADA',1],['TERREMOTO',2]]];
+const GEN_NOUN=['ORBE','DERIVANTE','CARAPAÇA','HARPIA','FUNGOIDE','MONÓLITO','SERPE','PULSAR','KRAKEN','LEVIATÃ'];
+const GEN_OF=['DE FOGO','DE GELO','DO ABISMO','DE AÇO','DE ESPINHOS','DA TORMENTA','DO VÁCUO','DE BASALTO'];
+const GEN_BODY=['SALTO ESMAGADOR','AÇOITE DE TENTÁCULOS','PINÇA TRITURADORA','MERGULHO RASANTE','NUVEM DE ESPOROS','ARÍETE','CHICOTE DE CAUDA','GIRO DE LÂMINAS','CONSTRIÇÃO','RAJADA DE ESPINHOS'];
+const GEN_TA=[[['BOLA DE FOGO',1],['ONDA DE CALOR',2]],[['GRANIZO',1],['NEVASCA',2]],[['JATO DE PRESSÃO',1],['MAREMOTO',2]],[['ESTILHAÇOS DE AÇO',1],['PULSO MAGNÉTICO',2]],
+ [['SARAIVADA DE ESPINHOS',1],['ESPOROS TÓXICOS',2]],[['LÂMINA DE AR',1],['FURACÃO',2]],[['RAIO SOMBRIO',1],['NÉVOA ESCURA',2]],[['ROCHA CADENTE',1],['TERREMOTO',2]]];
 const GEN_PAL=[[['#f05a28','#b02810','#ffd060'],['#ff8a2a','#c04010','#fff080']],[['#8ae0ff','#3a8ac8','#ffffff'],['#c8f0ff','#5aa0d8','#ffffff']],
  [['#3c7cff','#1a3c90','#a0d0ff'],['#30b8c8','#106070','#b0f0f0']],[['#a8b0c0','#505868','#e8ecf4'],['#c8a060','#705028','#fff0c0']],
  [['#50c040','#206020','#c0f080'],['#90c030','#406010','#f0f0a0']],[['#b8f0d8','#58a088','#ffffff'],['#e0e8ff','#8090c0','#ffffff']],
@@ -676,8 +807,8 @@ function drawCanhestro(A){for(let k=0;k<6;k++){const x=26-k*4,y=26-k*3.2;A.line(
   A.ell(6,15,4,3,'#f08a38');A.poly([[2,12],[0,8],[4,10]],'#ffb060');A.ell(26,15,4,3,'#f08a38');A.poly([[30,12],[32,8],[28,10]],'#ffb060');
   A.ell(14,10,8,7,'#f08a38');A.line(10,4,7,0,'#6a3010');A.line(18,4,21,0,'#6a3010');eye(A,11,9,2.6,1.2,'#202020');eye(A,17.5,9,2.6,-1.2,'#202020');
   A.line(10,14,13,15,'!#3a0810');A.line(13,15,16,14,'!#3a0810');A.line(16,14,18,15,'!#3a0810');A.ell(8,12,1.4,1,'!#ff9cc0')}
-MON[25]={name:'CARANGUEJO CANHESTRO',spr:withT(paint(32,32,drawCanhestro)),col:'#f08a38'};MONTYPE[25]=7;
-ATTACKS[25]=[['PINÇA TORTA',0],['CHUVA DE PERNAS',2],['CUSPE DE AREIA',1]];
+MON[25]={name:'CENTOPEIA DE GUERRA',spr:withT(paint(32,32,drawCanhestro)),col:'#f08a38'};MONTYPE[25]=7;
+ATTACKS[25]=[['PINÇA DE FERRO',0],['ATAQUE DAS MIL PERNAS',2],['JATO DE AREIA',1]];
 let RUNSEED=store.get('pe_seed',0);if(!RUNSEED){RUNSEED=1+Math.floor(Math.random()*1e6);store.set('pe_seed',RUNSEED)}
 let ROUTE=null;function buildRoute(){ROUTE=(()=>{const R=seeded(RUNSEED*7+3);const used=new Set();const out={};const RARE=new Set([0,1,2,3,4,5,15,16,17,18,19,20]);
   const all=[9,10,11,12,13,14,21,22,23,24,0,1,2,3,4,5,15,16,17,18,19,20];for(let id=30;id<110;id++)all.push(id);
@@ -759,7 +890,7 @@ function drawEye(A){A.poly([[4,12],[0,4],[8,9]],'#6030a0');A.poly([[28,12],[32,4
   A.ell(16,17,7,7,'!#8040d0');A.ell(16,17,4.5,4.5,'!#401870');A.ell(16,17,2.4,2.4,'!#101018');A.ell(14,15,1.6,1.6,'!#ffffff');A.px(19,20,'!#ffffff')}
 function drawWasp(A){A.ell(7,9,6,4,'!#c8e8ff');A.ell(25,9,6,4,'!#c8e8ff');A.ell(16,22,7,8,'#f0c020');for(let y=17;y<30;y+=4)A.rect(9,y,14,2,'#302820');
   A.poly([[14,29],[18,29],[16,32]],'#302820');A.ell(16,10,7,6,'#505868');A.rect(10,8,12,4,'!#200810');A.rect(11,9,4,2,'!#ff3030');A.rect(17,9,4,2,'!#ff3030');A.line(12,4,9,0,'#505868');A.line(20,4,23,0,'#505868')}
-[['MEDUSA CÓSMICA',drawMedusa],['GOLEM DE CRISTAL',drawGolem],['OLHO FLUTUANTE',drawEye],['DRONE VESPA',drawWasp]].forEach(([nm,fn],i)=>{MON[21+i]={name:nm,spr:withT(paint(32,32,fn)),col:'#fff'}});
+[['MEDUSA CÓSMICA',drawMedusa],['GOLEM DE CRISTAL',drawGolem],['OLHO VIGIA',drawEye],['DRONE VESPA',drawWasp]].forEach(([nm,fn],i)=>{MON[21+i]={name:nm,spr:withT(paint(32,32,fn)),col:'#fff'}});
 // ---- inimigos e obstáculos da viagem
 const FIGHTER=withT(paint(26,16,A=>{A.poly([[13,5],[0,11],[1,14],[13,10]],'#504060');A.poly([[13,5],[26,11],[25,14],[13,10]],'#504060');A.rect(0,10,3,4,'#e83848');A.rect(23,10,3,4,'#e83848');
   A.ell(13,8,4.5,6,'#b82838');A.ell(13,6,2.4,2,'!#ffe060');A.px(12,5,'!#ffffff');A.rect(6,11,2,4,'#202028');A.rect(18,11,2,4,'#202028');A.ell(13,14,2,1.2,'!#ff8040')}));
@@ -1036,7 +1167,7 @@ function drawBossExtras(){if(!D)return;
 function drawWaveGuides(){
   for(const o of objs){if(o.kind!=='bwave')continue;const[x,y]=proj(o.gx,o.gy,ZS);const R=(o.gr-0.04)*F/ZS;ctx.globalAlpha=0.2;ctx.fillStyle='#5cff6a';ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();ctx.globalAlpha=0.6+0.3*Math.sin(stateT*12);ctx.strokeStyle='#5cff6a';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;ctx.globalAlpha=1;text('FIQUE AQUI!',x,y-3,'#5cff6a',1,'center')}}
 function drawBoss(o,x,y,s){const T=TYPES[o.tp];
-  if(o.st==='tell'){const[lx,ly]=proj(o.lock[0],o.lock[1],ZS);if(o.act[1]===0){const R=Math.round((0.22+SH().hit)*F/ZS),X=Math.round(lx),Y=Math.round(ly);ctx.globalAlpha=0.18;ctx.fillStyle='#ff3040';ctx.beginPath();ctx.arc(X,Y,R,0,7);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=Math.floor(o.t*10)%2?'#ff3040':'#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y,R,0,7);ctx.stroke();ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X-R,Y);ctx.lineTo(X+R,Y);ctx.moveTo(X,Y-R);ctx.lineTo(X,Y+R);ctx.stroke();if(Math.floor(o.t*6)%2)text('SAIA DAQUI!',X,Y+R+4,'#ff5060',1,'center')}}
+  if(o.st==='tell'){const[lx,ly]=proj(o.lock[0],o.lock[1],ZS);if(o.act[1]===0){const R=Math.round((0.22+SH().hit)*F/ZS),X=Math.round(lx),Y=Math.round(ly);ctx.globalAlpha=0.18;ctx.fillStyle='#ff3040';ctx.beginPath();ctx.arc(X,Y,R,0,7);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=Math.floor(o.t*10)%2?'#ff3040':'#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y,R,0,7);ctx.stroke();ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X-R,Y);ctx.lineTo(X+R,Y);ctx.moveTo(X,Y-R);ctx.lineTo(X,Y+R);ctx.stroke();if(Math.floor(o.t*6)%2)text('DESVIE!',X,Y+R+4,'#ff5060',1,'center')}}
   const shake2=o.st==='tell'?Math.sin(o.t*70)*1.5:0;const sag=o.st==='tired'?Math.sin(o.t*3)*0.02*s:0;
   const[w,h]=drawSpr(o.flash>0?o.spr.f:o.spr.n,x+shake2,y+sag,o.sz,s,o.st==='act'&&o.act[1]===0?Math.sin(o.t*25)*0.2:o.st==='tired'?Math.sin(o.t*2.5)*0.12:0);
   if(o.st!=='tired'&&o.st!=='enter'){const R=Math.max(w,h)*0.62;ctx.globalAlpha=0.22+0.08*Math.sin(o.t*6);ctx.fillStyle='#80e8ff';ctx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3+o.t*0.5;ctx.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R)}ctx.closePath();ctx.fill();
@@ -1500,9 +1631,9 @@ function setUI(){bat.innerHTML='';turboB.style.display=state==='travel'&&cap?'fl
         {const q=DEFQ[i][B.atk.kind];const b=mk(`${img(DEF_ICON[i])}<span class="ef e${q}">${['✓','','✕'][q]}</span><span class="pips">${'<i></i>'.repeat(d.cost)}</span>`,'ab dd',()=>chooseDefense(i),d.cost>en);b.style.setProperty('--wc',['#4fbf6a','#5b8cff','#ff6ad8'][i]);b.style.setProperty('--wl',['#9cf0b0','#b0c8ff','#ffc0f0'][i]);b.style.setProperty('--wd',['#1c5a30','#1a3080','#6a1a58'][i]);bat.append(b)}});return}
     if(B.phase==='dtiming'){bat.append(mk('AGORA!','tap',defenseTap));return}
     return}
-  if(state==='arrive'){bat.append(Object.assign(document.createElement('div'),{className:'spacer'}));bat.append(mk('Continuar '+SV.play,'pill pri',()=>{if(stateT>3)arriveDone()}));return}
-  if(state==='map'){bat.append(mk(`${img(SHIPS[shipIdx].spr)} <span>${SHIPS[shipIdx].name}</span><small>trocar</small>`,'pill sec glass ship',()=>showShipPick()));bat.append(mk(SV.help+'Ajuda','pill sec glass',showHelp));bat.append(mk('Álbum '+Object.keys(album).length,'pill sec glass',showAlbum));bat.append(Object.assign(document.createElement('div'),{className:'spacer'}));
-    bat.append(mk((sel<=freed?'Jogar de novo ':'Viajar ')+SV.play,'pill pri',()=>{if(store.get('pe_shipok',0))startFase(sel);else showShipPick(()=>startFase(sel))}))}}
+  if(state==='arrive'){bat.append(Object.assign(document.createElement('div'),{className:'spacer'}));bat.append(mk(tt('Continuar ','Continue ')+SV.play,'pill pri',()=>{if(stateT>3)arriveDone()}));return}
+  if(state==='map'){bat.append(mk(`${img(SHIPS[shipIdx].spr)} <span>${L(SHIPS[shipIdx].name)}</span><small>${tt('trocar','change')}</small>`,'pill sec glass ship',()=>showShipPick()));bat.append(mk(SV.help+tt('Ajuda','Help'),'pill sec glass',showHelp));bat.append(mk(tt('Álbum ','Album ')+Object.keys(album).length,'pill sec glass',showAlbum));bat.append(Object.assign(document.createElement('div'),{className:'spacer'}));
+    bat.append(mk((sel<=freed?tt('Jogar de novo ','Replay '):tt('Viajar ','Launch '))+SV.play,'pill pri',()=>{if(store.get('pe_shipok',0))startFase(sel);else showShipPick(()=>startFase(sel))}))}}
 // controle por arrasto na tela (exceto sobre os botões)
 const stage=$('stage');
 stage.addEventListener('pointerdown',e=>{initAudio();if(e.target.closest('button'))return;const r=stage.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
@@ -1535,49 +1666,54 @@ const ov=$('ov');let ovShown=false,prevState='travel',prevOv='main';
 function showOv(html){ov.innerHTML=html;ov.classList.add('show');ovShown=true;ov.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',()=>{initAudio();sfx.click()}))}
 function hideOv(){ov.classList.remove('show','low');ovShown=false}
 function showShipPick(then){ov.classList.remove('low');const bar=(v,m)=>`<i class="sb"><u style="width:${Math.round(100*v/m)}%"></u></i>`;
-  const cards=SHIPS.map((S2,i)=>`<button class="shc${i===shipIdx?' on':''}" data-i="${i}"><span class="shimg">${img(S2.spr)}</span><b>${S2.name}</b><em>${S2.desc}</em>
-    <span class="st">Velocidade ${bar(S2.spd,1.3)}</span><span class="st">Resistência ${bar(S2.hpM,1.5)}</span><span class="st">Canhões ${bar(S2.guns.flat().length,6)}</span><span class="tag">${i===shipIdx?'ESCOLHIDA':'ESCOLHER'}</span></button>`).join('');
-  showOv(`<div class="panel glass wide"><h2>Escolha sua nave</h2><div class="shrow">${cards}</div><button class="mb pri" id="shGo">${SV.play}${then?'Partir':'Pronto'}</button></div>`);
-  ov.querySelectorAll('.shc').forEach(b=>b.onclick=()=>{shipIdx=+b.dataset.i;store.set('pe_ship',shipIdx);sfx.pickup();ov.querySelectorAll('.shc').forEach(c=>{const on=+c.dataset.i===shipIdx;c.classList.toggle('on',on);c.querySelector('.tag').textContent=on?'ESCOLHIDA':'ESCOLHER'})});
+  const cards=SHIPS.map((S2,i)=>`<button class="shc${i===shipIdx?' on':''}" data-i="${i}"><span class="shimg">${img(S2.spr)}</span><b>${L(S2.name)}</b><em>${L(S2.desc)}</em>
+    <span class="st">${tt('Velocidade','Speed')} ${bar(S2.spd,1.3)}</span><span class="st">${tt('Resistência','Armor')} ${bar(S2.hpM,1.5)}</span><span class="st">${tt('Canhões','Cannons')} ${bar(S2.guns.flat().length,6)}</span><span class="tag">${i===shipIdx?tt('ESCOLHIDA','SELECTED'):tt('ESCOLHER','SELECT')}</span></button>`).join('');
+  showOv(`<div class="panel glass wide"><h2>${tt('Escolha sua nave','Choose your ship')}</h2><div class="shrow">${cards}</div><button class="mb pri" id="shGo">${SV.play}${then?tt('Partir','Launch'):tt('Pronto','Done')}</button></div>`);
+  ov.querySelectorAll('.shc').forEach(b=>b.onclick=()=>{shipIdx=+b.dataset.i;store.set('pe_ship',shipIdx);sfx.pickup();ov.querySelectorAll('.shc').forEach(c=>{const on=+c.dataset.i===shipIdx;c.classList.toggle('on',on);c.querySelector('.tag').textContent=on?tt('ESCOLHIDA','SELECTED'):tt('ESCOLHER','SELECT')})});
   $('shGo').onclick=()=>{store.set('pe_shipok',1);hideOv();setUI();if(then)then()}}
 function goMap(){hideOv();sel=Math.min(NP,freed+1);setState('map');setUI()}
 function showMainMenu(){prevOv='main';ov.classList.add('low');
-  showOv(`<div class="panel glass"><button class="mb pri" id="mGo">${SV.play}${freed>0?'Continuar a viagem':'Jogar'}</button>
-  <button class="mb" id="mHelp">${SV.help}Como jogar</button>${freed>0?`<button class="mb warn" id="mReset">${SV.reset}Recomeçar do zero</button>`:''}</div>`);
-  $('mGo').onclick=goMap;$('mHelp').onclick=showHelp;if($('mReset'))$('mReset').onclick=()=>{if(ov.dataset.c==='1'){freed=0;score=0;disc={};lives=3;supers=0;gauge=0;saveProg();RUNSEED=1+Math.floor(Math.random()*1e6);store.set('pe_seed',RUNSEED);buildRoute();medals={};store.set('pe_med',{});store.set('pe3_freed',0);store.set('pe3_score',0);store.set('pe5_disc',{});ov.dataset.c='';goMap()}else{ov.dataset.c='1';$('mReset').innerHTML=SV.reset+'Toque de novo para confirmar'}}}
+  showOv(`<div class="panel glass"><button class="mb pri" id="mGo">${SV.play}${freed>0?tt('Continuar a viagem','Continue'):tt('Jogar','Play')}</button>
+  <button class="mb" id="mHelp">${SV.help}${tt('Como jogar','How to play')}</button>${freed>0?`<button class="mb warn" id="mReset">${SV.reset}${tt('Recomeçar do zero','Start over')}</button>`:''}
+  <div class="lang"><button data-l="en" class="${LANG==='en'?'on':''}">English</button><button data-l="pt" class="${LANG==='pt'?'on':''}">Português</button></div></div>`);
+  ov.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);sfx.pickup&&sfx.pickup();showMainMenu();setUI()});
+  $('mGo').onclick=goMap;$('mHelp').onclick=showHelp;if($('mReset'))$('mReset').onclick=()=>{if(ov.dataset.c==='1'){freed=0;score=0;disc={};lives=3;supers=0;gauge=0;saveProg();RUNSEED=1+Math.floor(Math.random()*1e6);store.set('pe_seed',RUNSEED);buildRoute();medals={};store.set('pe_med',{});store.set('pe3_freed',0);store.set('pe3_score',0);store.set('pe5_disc',{});ov.dataset.c='';goMap()}else{ov.dataset.c='1';$('mReset').innerHTML=SV.reset+tt('Toque de novo para confirmar','Tap again to confirm')}}}
+const HELP_PT=[['Viagem','Arraste o dedo na metade esquerda para pilotar. Toque num alvo na metade direita para atirar nele (segure para continuar) ou use o botão de tiro, que mira sozinho no alvo travado. Cada arma esquenta: quando esquentar, troque. Junte 10 cristais para ganhar um SUPER MÍSSIL; com 3 guardados, os cristais viram vida extra. Corações consertam parte do casco, e 3 peças azuis montam um campo de força.'],
+ ['Chefes','No fim de cada trecho surge um monstro protegido por um escudo. Aprenda o ritmo dele: o aviso vermelho anuncia o golpe. Na investida, saia do alvo vermelho; nos tiros e nas fileiras de energia, vá para o lado livre (o X piscando mostra por onde cada projétil passa).'],
+ ['Hora de atirar','Depois de cada golpe o monstro fica exausto: o escudo cai e a barra fica amarela. Atire nessa janela. A arma certa para o tipo dele (+) causa o dobro de dano, e o SUPER MÍSSIL arranca um bom pedaço da vida dele.']];
+const HELP_EN=[['Flight','Drag your finger on the left half to fly. Tap a target on the right half to shoot it (hold to keep firing), or use the fire button, which locks on by itself. Each weapon overheats: when it does, switch. Collect 10 crystals for a SUPER MISSILE; with 3 stored, crystals become extra lives. Hearts repair part of the hull, and 3 blue parts build a force field.'],
+ ['Bosses','At the end of each stretch a monster appears behind a shield. Learn its rhythm: the red warning announces each attack. When it charges, leave the red target; against shots and energy rows, move to the open side (the flashing X shows where each projectile will pass).'],
+ ['Strike back','After each attack the monster is exhausted: the shield drops and its bar turns yellow. Fire in that window. The right weapon for its type (+) deals double damage, and the SUPER MISSILE takes a big chunk of its health.']];
 function showHelp(){ov.classList.remove('low');
-  let ch='';TYPES.slice(0,8).forEach(t=>{ch+=`<div class="chip"><span>${img(t.icon)}${t.n}</span><span><em>+</em>${img(ICONS[t.weak])}</span></div>`});
+  let ch='';TYPES.slice(0,8).forEach(t=>{ch+=`<div class="chip"><span>${img(t.icon)}${L(t.n)}</span><span><em>+</em>${img(ICONS[t.weak])}</span></div>`});
   let defs='';DEF.forEach((d,i)=>{defs+=`<div class="chip"><span>${img(K_ICON[d.beats])}</span><span>→</span><span>${img(DEF_ICON[i])}</span></div>`});
-  showOv(`<div class="panel wide glass"><div class="head"><h2>Como jogar</h2><button class="x" id="mBack">${SV.close}</button></div>
-  <div class="steps">
-   <div class="step"><h3><b>1</b>Viagem</h3><p>Arraste com o dedo na metade esquerda para pilotar. Toque em qualquer alvo na metade direita para atirar nele (segure para continuar atirando) ou use o botão de tiro, que mira sozinho no alvo travado. Junte 10 cristais para ganhar um SUPER ATAQUE; com 3 guardados, os cristais viram vida extra. Corações consertam um pouco do casco, e 3 peças azuis montam um campo de força de alguns segundos. Os botões de estrela e de escudo aparecem acima do tiro.</p></div>
-   <div class="step"><h3><b>2</b>Chefes</h3><p>No fim de cada trecho surge um monstro protegido por um escudo. Aprenda o ritmo dele: o balão vermelho avisa o golpe. Na investida, saia do alvo vermelho; nos tiros e nas fileiras de bolas de energia, desvie para o lado livre (o X piscando mostra onde cada uma vai passar).</p></div>
-   <div class="step"><h3><b>3</b>Hora de atirar</h3><p>Depois de cada golpe o monstro cansa: o escudo cai, as estrelinhas giram e a barra pisca. Atire aí! O poder certo para o tipo dele (+) causa o dobro. O SUPER MÍSSIL tira um bom pedaço da vida dele.</p></div></div></div>
-  <div class="lbl">TIPOS E PONTOS FRACOS</div><div class="chips">${ch}</div></div>`);
+  showOv(`<div class="panel wide glass"><div class="head"><h2>${tt('Como jogar','How to play')}</h2><button class="x" id="mBack">${SV.close}</button></div>
+  <div class="steps">${(LANG==='en'?HELP_EN:HELP_PT).map((h,i)=>`<div class="step"><h3><b>${i+1}</b>${h[0]}</h3><p>${h[1]}</p></div>`).join('')}</div>
+  <div class="lbl">${tt('TIPOS E PONTOS FRACOS','TYPES AND WEAK POINTS')}</div><div class="chips">${ch}</div></div>`);
   $('mBack').onclick=()=>{if(prevOv==='pause')showPause();else if(state==='map')hideOv();else showMainMenu()}}
 function showAlbum(){ov.classList.remove('low');const ids=[25,...Array.from({length:22},(_,i)=>[0,1,2,3,4,5,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24][i]),...Array.from({length:80},(_,i)=>30+i),6];
-  let cells='';for(const id of ids){const M=MON[id];const has=album[id];cells+=`<div class="acell${has?'':' no'}" title="${has?M.name:'?'}">${has?img(M.spr.n):img(M.spr.n).replace('<img','<img style="filter:brightness(0) opacity(.35)"')}<span>${has?M.name:'???'}</span></div>`}
-  showOv(`<div class="panel wide glass"><div class="head"><h2>Álbum dos monstros</h2><button class="x" id="aBack">${SV.close}</button></div><p>${Object.keys(album).length} de ${ids.length} encontrados. Cada monstro só aparece uma vez por viagem.</p><div class="album">${cells}</div></div>`);
+  let cells='';for(const id of ids){const M=MON[id];const has=album[id];cells+=`<div class="acell${has?'':' no'}" title="${has?L(M.name):'?'}">${has?img(M.spr.n):img(M.spr.n).replace('<img','<img style="filter:brightness(0) opacity(.35)"')}<span>${has?L(M.name):'???'}</span></div>`}
+  showOv(`<div class="panel wide glass"><div class="head"><h2>${tt('Álbum dos monstros','Monster album')}</h2><button class="x" id="aBack">${SV.close}</button></div><p>${tt(`${Object.keys(album).length} de ${ids.length} encontrados. Cada monstro só aparece uma vez por viagem.`,`${Object.keys(album).length} of ${ids.length} found. Each monster appears only once per journey.`)}</p><div class="album">${cells}</div></div>`);
   $('aBack').onclick=hideOv}
 function pauseGame(){prevState=state;setState('pause');showPause()}
-function showPause(){prevOv='pause';ov.classList.remove('low');showOv(`<div class="panel glass"><h2>Pausa</h2><button class="mb pri" id="pRes">${SV.play}Continuar</button>
-  <div class="row"><button class="mb" id="pHelp">${SV.help}Ajuda</button><button class="mb" id="pMap">${SV.map}Mapa</button></div></div>`);
+function showPause(){prevOv='pause';ov.classList.remove('low');showOv(`<div class="panel glass"><h2>${tt('Pausa','Paused')}</h2><button class="mb pri" id="pRes">${SV.play}${tt('Continuar','Resume')}</button>
+  <div class="row"><button class="mb" id="pHelp">${SV.help}${tt('Ajuda','Help')}</button><button class="mb" id="pMap">${SV.map}${tt('Mapa','Map')}</button></div></div>`);
   $('pRes').onclick=resumeGame;$('pHelp').onclick=showHelp;$('pMap').onclick=()=>{prevOv='main';goMap()}}
 function resumeGame(){hideOv();prevOv='main';state=prevState;setUI()}
 let HS=store.get('pe_hs',[]);
-function hsTable(hi){let r='';const L=HS.slice(0,10);for(let i=0;i<10;i++){const e=L[i];if(i>=5&&i!==hi)continue;r+=`<div class="hsr${i===hi?' me':''}"><span>${i+1}</span><b>${e?e.n:'---'}</b><span>${e?'PLANETA '+e.f:''}</span><em>${e?e.s:''}</em></div>`}return`<div class="hst">${r}</div>`}
+function hsTable(hi){let r='';const L=HS.slice(0,10);for(let i=0;i<10;i++){const e=L[i];if(i>=5&&i!==hi)continue;r+=`<div class="hsr${i===hi?' me':''}"><span>${i+1}</span><b>${e?e.n:'---'}</b><span>${e?tt('PLANETA ','PLANET ')+e.f:''}</span><em>${e?e.s:''}</em></div>`}return`<div class="hst">${r}</div>`}
 function showGameOver(){ov.classList.remove('low');const sc=score,f=fase;const pos=HS.filter(e=>e.s>=sc).length;const qual=sc>0&&pos<10;
-  const after=hi=>{showOv(`<div class="panel glass"><h2>Fim de jogo</h2><p class="big">${sc} pontos</p>${hsTable(hi)}
-    <button class="mb pri" id="gTry">${SV.play}Recomeçar esta fase</button><button class="mb" id="gMap">${SV.map}Voltar ao mapa</button></div>`);
+  const after=hi=>{showOv(`<div class="panel glass"><h2>${tt('Fim de jogo','Game over')}</h2><p class="big">${sc} ${tt('pontos','points')}</p>${hsTable(hi)}
+    <button class="mb pri" id="gTry">${SV.play}${tt('Recomeçar esta fase','Retry this stage')}</button><button class="mb" id="gMap">${SV.map}${tt('Voltar ao mapa','Back to map')}</button></div>`);
     const reset=()=>{lives=3;score=0;store.set('pe3_score',0);saveProg()};$('gTry').onclick=()=>{hideOv();reset();startFase(f)};$('gMap').onclick=()=>{reset();goMap()}};
   if(!qual){after(-1);return}
   const ini=(store.get('pe_ini','AAA')+'AAA').slice(0,3).split('');const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   let slots='';for(let i=0;i<3;i++)slots+=`<div class="slot"><button class="ar" data-i="${i}" data-d="1">▲</button><span id="L${i}">${ini[i]}</span><button class="ar" data-i="${i}" data-d="-1">▼</button></div>`;
-  showOv(`<div class="panel glass"><h2>Novo recorde!</h2><p class="big">${sc} pontos · ${pos+1}º lugar</p><p>Escreva suas iniciais</p><div class="ini">${slots}</div><button class="mb pri" id="gOk">OK</button></div>`);
+  showOv(`<div class="panel glass"><h2>${tt('Novo recorde!','New high score!')}</h2><p class="big">${sc} ${tt('pontos','points')} · ${tt((pos+1)+'º lugar','#'+(pos+1))}</p><p>${tt('Escreva suas iniciais','Enter your initials')}</p><div class="ini">${slots}</div><button class="mb pri" id="gOk">OK</button></div>`);
   ov.querySelectorAll('.ar').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;ini[i]=AB[(AB.indexOf(ini[i])+(+b.dataset.d)+26)%26];$('L'+i).textContent=ini[i];sfx.pickup()});
   $('gOk').onclick=()=>{const n=ini.join('');store.set('pe_ini',n);const me={n,s:sc,f};HS.push(me);HS.sort((a,b)=>b.s-a.s);HS=HS.slice(0,10);store.set('pe_hs',HS);sfx.fanfare();after(HS.indexOf(me))}}
-function showVictory(){store.set('pe3_freed',NP);ov.classList.remove('low');showOv(`<div class="panel glass"><h2>Galáxia salva!</h2><p>Os ${NP} planetas estão livres e o dragão Fumanchu foi derrotado.<br>${score} pontos</p>
-  <button class="mb pri" id="vMap">${SV.map}Ver o mapa</button></div>`);$('vMap').onclick=goMap}
+function showVictory(){store.set('pe3_freed',NP);ov.classList.remove('low');showOv(`<div class="panel glass"><h2>${tt('Galáxia salva!','Galaxy saved!')}</h2><p>${tt(`Os ${NP} planetas estão livres e o dragão Fumanchu foi derrotado.`,`All ${NP} planets are free and the Fumanchu Dragon has fallen.`)}<br>${score} ${tt('pontos','points')}</p>
+  <button class="mb pri" id="vMap">${SV.map}${tt('Ver o mapa','View map')}</button></div>`);$('vMap').onclick=goMap}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='travel')pauseGame()});
 // tela cheia: a largura interna acompanha o formato da tela (altura fixa de 180 pixels de jogo)
 function layout(){const vw=innerWidth,vh=innerHeight;
@@ -1585,7 +1721,7 @@ function layout(){const vw=innerWidth,vh=innerHeight;
   document.documentElement.style.setProperty('--hud',(vh*11/180)+'px');if(B)layoutEnemies(B)}
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));
 try{new ResizeObserver(layout).observe(document.documentElement)}catch(e){}
-layout();setUI();if(TESTC){startTurret(TESTC);TT.test=1}setTimeout(()=>{try{syncSound()}catch(e){}},0);
+setLang(LANG);layout();setUI();if(TESTC){startTurret(TESTC);TT.test=1}setTimeout(()=>{try{syncSound()}catch(e){}},0);
 function syncSound(){const b=$('bSound');b.innerHTML=soundOn?SV.sndOn:SV.sndOff;b.classList.toggle('off',!soundOn)}
 let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);render();requestAnimationFrame(frame)}

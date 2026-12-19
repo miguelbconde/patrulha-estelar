@@ -24,7 +24,8 @@ Jogo de nave pixel-art 16 bits para celular (PWA), feito por Miguel com o Claude
 - No fim, lembrar de fechar e abrir o app para pegar a versão nova.
 
 ## Princípios do jogo
-- Público: crianças (Mateus, 6 anos) e adultos nostálgicos. Pixel-art 16 bits refinado.
+- Público: crianças a partir de uns 10 anos e adultos nostálgicos (desde 19/12/2026; antes, pensado para o Mateus, 6 anos). Nomes, humor e música sem cara de jogo infantil. Pixel-art 16 bits refinado.
+- Duas línguas: inglês (padrão) e português, com botão na tela inicial. Todo texto novo precisa de versão em inglês: no canvas, a função `text()` traduz pelo dicionário `EN` (chave = texto em português, maiúsculo) e pelas regras `LRULES`; no HTML, usar `tt('pt','en')`.
 - Tudo visual: botões grandes, pouco texto, energia só em barras (nada de "-12").
 - Tela cheia deitada, controles integrados à tela.
 - Desafio de verdade: sem defesa infalível; inimigos não vão embora sozinhos; tiros inimigos não são destruídos pelo laser.

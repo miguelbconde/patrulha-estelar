@@ -1774,9 +1774,12 @@ function showGameOver(){ov.classList.remove('low');const sc=score,f=fase;const p
   $('gOk').onclick=()=>{const n=ini.join('');store.set('pe_ini',n);const me={n,s:sc,f};HS.push(me);HS.sort((a,b)=>b.s-a.s);HS=HS.slice(0,10);store.set('pe_hs',HS);sfx.fanfare();after(HS.indexOf(me))}}
 function showVictory(){store.set('pe3_freed',NP);ov.classList.remove('low');showOv(`<div class="panel glass"><h2>${tt('Galáxia salva!','Galaxy saved!')}</h2><p>${tt(`Os ${NP} planetas estão livres e o dragão Fumanchu foi derrotado.`,`All ${NP} planets are free and the Fumanchu Dragon has fallen.`)}<br>${score} ${tt('pontos','points')}</p>
   <button class="mb pri" id="vMap">${SV.map}${tt('Ver o mapa','View map')}</button></div>`);$('vMap').onclick=goMap}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='travel')pauseGame()});
+// tela apagada ou app em segundo plano: solta os toques presos e pausa; na volta, religa o som e o relógio
+function onHide(){tfire=false;drag=null;aimTouch=null;try{fireB.classList.remove('on')}catch(e){}for(const k in keys)keys[k]=false;if(state==='travel'||state==='turret'&&TT&&TT.phase==='fight')pauseGame()}
+function onShow(){last=performance.now();try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}layout()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)onHide();else onShow()});addEventListener('pagehide',onHide);addEventListener('pageshow',onShow);addEventListener('blur',()=>{tfire=false;drag=null;aimTouch=null});
 // tela cheia: a largura interna acompanha o formato da tela (altura fixa de 180 pixels de jogo)
-function layout(){const vw=innerWidth,vh=innerHeight;
+function layout(){const vw=innerWidth,vh=innerHeight;if(!vw||!vh)return;
   W=Math.round(clamp(H*vw/vh,300,420));CX=W/2;if(cv.width!==W){cv.width=W;cv.height=H;ctx.imageSmoothingEnabled=false}
   document.documentElement.style.setProperty('--hud',(vh*11/180)+'px');if(B)layoutEnemies(B)}
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));
@@ -1784,7 +1787,9 @@ try{new ResizeObserver(layout).observe(document.documentElement)}catch(e){}
 setLang(LANG);layout();setUI();if(TESTC){startTurret(TESTC);TT.test=1}setTimeout(()=>{try{syncSound()}catch(e){}},0);
 function syncSound(){const b=$('bSound');b.innerHTML=soundOn?SV.sndOn:SV.sndOff;b.classList.toggle('off',!soundOn)}
 let last=performance.now();
-function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);render();requestAnimationFrame(frame)}
+// um erro num quadro nunca pode congelar o jogo: registra e segue para o próximo quadro
+let errN=0;function frame(now){requestAnimationFrame(frame);const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=now;
+  try{update(dt);render()}catch(e){try{ctx.restore()}catch(_){}errN++;if(errN<4){try{store.set('pe_lasterr',{t:new Date().toISOString(),st:state,e:String(e&&e.stack||e).slice(0,400)})}catch(_){}}}}
 requestAnimationFrame(frame);
 try{if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 </script>

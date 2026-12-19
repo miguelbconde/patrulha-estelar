@@ -476,6 +476,9 @@ function text(str,x,y,col='#fff',s=1,align='left',shadow=true){
 
 // ------------------------------------------------------------ efeitos sonoros (sem música)
 let AC=null,sfxGain=null,noiseBuf=null,pulses={};let soundOn=store.get('pe_sound',true);
+// o iPhone só libera o som em toque completo (touchend/click): destravar ali também, com um som mudo
+function unlockAudio(){initAudio();if(!AC)return;try{if(AC.state!=='running')AC.resume();if(!AC._ok){const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0);AC._ok=1}}catch(e){}}
+for(const ev of['touchend','click','keydown'])document.addEventListener(ev,unlockAudio,{capture:true,passive:true});
 function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return}
   try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   sfxGain=AC.createGain();sfxGain.gain.value=soundOn?0.35:0;sfxGain.connect(AC.destination);
@@ -1676,7 +1679,7 @@ function setUI(){bat.innerHTML='';$('swap').style.display='none';turboB.style.di
     if(B.phase==='dtiming'){bat.append(mk('AGORA!','tap',defenseTap));return}
     return}
   if(state==='arrive'){bat.append(Object.assign(document.createElement('div'),{className:'spacer'}));bat.append(mk(tt('Continuar ','Continue ')+SV.play,'pill pri',()=>{if(stateT>3)arriveDone()}));return}
-  if(state==='map'){bat.append(mk(SV.home,'pill sec glass ico',goHome));bat.append(mk(`${img(SHIPS[shipIdx].spr)}<small>${tt('trocar','change')}</small>`,'pill sec glass ship',()=>showShipPick()));
+  if(state==='map'){bat.append(mk(SV.home+'<span>'+tt('Menu','Menu')+'</span>','pill sec glass',goHome));bat.append(mk(`${img(SHIPS[shipIdx].spr)}<small>${tt('trocar','change')}</small>`,'pill sec glass ship',()=>showShipPick()));
     bat.append(mk(`${img(MON[25].spr.n)}<span>${tt('Mural','Foes')}</span>${albNew.length?`<b class="nw">${albNew.length}</b>`:''}`,'pill sec glass ship',showAlbum));
     bat.append(mk(`${img(INSIG[Math.max(0,Math.min(14,freed-1))])}<span>${Math.min(NP,freed)}/${NP}</span>${insNew?'<b class="nw">!</b>':''}`,'pill sec glass ship',showBoard));
     bat.append(mk(SV.help,'pill sec glass ico',showHelp));bat.append(Object.assign(document.createElement('div'),{className:'spacer'}));

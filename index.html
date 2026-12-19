@@ -865,6 +865,7 @@ let disc=store.get('pe5_disc',{});
 let S=stats(0),hp=60,en=6,leg=0,legT=0,legLen=20,patT=0,rng=Math.random,faseMons=[0,1,2],tshots=[],tfireCd=0,tfire=false;
 let objs=[],parts=[],pops=[],stars=[],rings=[],msg=null,shake=0,flashT=0,B=null;
 let wch=[1,1,1,1,1,1],wlock=[0,0,0,0,0,0],widle=[9,9,9,9,9,9],hotT=0,shotsF=0,shotsH=0,scoreShown=score,scorePulse=0,lifeMark=-1;
+if(!store.get('pe_lives3',0)){store.set('pe6_lives',Math.min(3,store.get('pe6_lives',3)));store.set('pe_lives3',1)}// acerto único: vidas guardadas de versões antigas voltam a no máximo 3
 let lives=Math.min(5,store.get('pe6_lives',3)),supers=store.get('pe6_sup',0),gauge=store.get('pe6_gauge',0),tw=0,muzzle=0;
 let hpGlow=0;
 let shParts=store.get('pe7_shp',0),shCharges=store.get('pe7_shc',0),shieldT=0;

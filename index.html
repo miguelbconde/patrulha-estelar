@@ -389,7 +389,7 @@ const EN={
  'SUPER MÍSSIL PRONTO!':'SUPER MISSILE READY!','SUPER ATAQUE!':'SUPER ATTACK!','SUPER EFETIVO!':'SUPER EFFECTIVE!','NÃO FUNCIONA BEM':'NOT VERY EFFECTIVE',
  'NAVE DANIFICADA!':'SHIP DAMAGED!','NAVE DANIFICADA! -1 VIDA':'SHIP DAMAGED! -1 LIFE','FALTA ENERGIA!':'LOW ENERGY!',
  'ESCUDO! ATIRE QUANDO ELE CANSAR':'SHIELD! FIRE WHEN IT TIRES','ESCUDO! ATAQUE AS OUTRAS CABEÇAS':'SHIELD! HIT THE OTHER HEADS',
- 'OUTRA CABEÇA!':'ANOTHER HEAD!','MAIS UM!':'ONE MORE!','VITÓRIA!':'VICTORY!','NOVA INSÍGNIA!':'NEW INSIGNIA!','VITÓRIA! NOVO NO MURAL!':'VICTORY! NEW ON THE WALL!','NOVO NO MURAL!':'NEW ON THE WALL!','VITÓRIA! NOVO NO ÁLBUM!':'VICTORY! NEW IN THE ALBUM!','NOVO NO ÁLBUM!':'NEW IN THE ALBUM!',
+ 'OUTRA CABEÇA!':'ANOTHER HEAD!','MAIS UM!':'ONE MORE!','VITÓRIA!':'VICTORY!','NOVA INSÍGNIA!':'NEW INSIGNIA!','MONSTRO À FRENTE!':'MONSTER AHEAD!','CUIDADO: BURACO NEGRO À FRENTE':'WARNING: BLACK HOLE AHEAD','VITÓRIA! NOVO NO MURAL!':'VICTORY! NEW ON THE WALL!','NOVO NO MURAL!':'NEW ON THE WALL!','VITÓRIA! NOVO NO ÁLBUM!':'VICTORY! NEW IN THE ALBUM!','NOVO NO ÁLBUM!':'NEW IN THE ALBUM!',
  'A NAU CAVEIRA!':'THE SKULL GALLEON!','O GUARDIÃO DO PLANETA!':'THE PLANET GUARDIAN!','O DRAGÃO FUMANCHU!':'THE FUMANCHU DRAGON!',
  'ESCAPAMOS! +3000':'WE ESCAPED! +3000','ESCAPOU!':'ESCAPED!','ESCAPOU! +500':'ESCAPED! +500','PASSOU! +300':'CLEARED! +300','ANEL! +500':'RING! +500',
  'PERFEITO!':'PERFECT!','BOM!':'GOOD!','QUASE...':'ALMOST...','NA HORA!':'RIGHT ON TIME!','CEDO DEMAIS':'TOO EARLY','TARDE DEMAIS':'TOO LATE','AGORA!':'NOW!','SUA VEZ!':'YOUR TURN!',
@@ -451,6 +451,7 @@ const LRULES=[
  [/^PLANETA (\d+): (.+?)( - LIBERTADO)?$/,m=>'PLANET '+m[1]+': '+L(m[2])+(m[3]?' - LIBERATED':'')],
  [/^PLANETA (.+)$/,m=>'PLANET '+L(m[1])],
  [/^NAVE (.+?): (.+)$/,m=>'SHIP '+L(m[1])+': '+L(m[2]).toUpperCase()],
+ [/^\+(\d+) PONTOS!$/,m=>'+'+m[1]+' POINTS!'],
  [/^ACERTOS (\d+)\/(\d+)$/,m=>'HITS '+m[1]+'/'+m[2]],
  [/^RUMO A (.+?): (.+)$/,m=>'HEADING TO '+L(m[1])+': '+m[2].split(' E ').map(L).join(' AND ')],
  [/^MEDALHA DE PONTARIA! (\d+) ACERTOS$/,m=>'ACCURACY MEDAL! '+m[1]+' HITS'],
@@ -470,7 +471,8 @@ function L(s){s=String(s);if(LANG!=='en')return s;const u=s.toUpperCase();if(EN[
   if(LCACHE.has(u))return LCACHE.get(u);let r=s;for(const[re,f]of LRULES){const m=u.match(re);if(m){r=f(m);break}}LCACHE.set(u,r);return r}
 const tt=(pt,en)=>LANG==='en'?en:pt;
 function setLang(l){LANG=l;store.set('pe_lang',l);LCACHE.clear();document.documentElement.lang=l==='en'?'en':'pt-BR';
-  const r=document.getElementById('rotT');if(r)r.textContent=tt('Gire o celular para jogar','Turn your phone sideways to play')}
+  const r=document.getElementById('rotT');if(r)r.textContent=tt('Gire o celular para jogar','Turn your phone sideways to play');
+  for(const[id,pt,en]of[['bPause','Pausa','Pause'],['bSound','Som','Sound'],['bSup','Super míssil','Super missile'],['bShield','Campo de força','Force field'],['fire','Atirar','Fire']]){const e=document.getElementById(id);if(e)e.setAttribute('aria-label',tt(pt,en))}}
 // ------------------------------------------------------------ fonte 5×7
 const FONT={};(()=>{const d={' ':'0000000000','%':'2313086462','!':'00005F0000','\'':'0005030000','(':'001C224100',')':'0041221C00','+':'08083E0808',
 ',':'0050300000','-':'0808080808','.':'0060600000','/':'2010080402','0':'3E5149453E','1':'00427F4000','2':'4261514946','3':'2141454B31',
@@ -1786,7 +1788,7 @@ function showAlbum(){ov.classList.remove('low');const ids=[25,...Array.from({len
 function backFromSub(){if(prevOv==='pause')showPause();else if(state==='map')hideOv();else showMainMenu()}
 function showBoard(){ov.classList.remove('low');insNew=0;store.set('pe_insnew',0);let cols='';
   for(let sy=0;sy<NSYS;sy++){let c=`<div class="icol"><div class="ish">${L(SYSTEMS[sy].name).replace(/SISTEMA | ?SYSTEM ?/g,'').trim()}</div>`;
-    for(let k=0;k<PPS;k++){const n=sy*PPS+k+1,has=n<=freed;c+=`<div class="icell${has?'':' no'}">${img(has?INSIG[n-1]:INSIG_G[n-1])}<span>${has?PNAMES[n-1]:'???'}${has&&medals[n]?' <i>★</i>':''}</span></div>`}cols+=c+'</div>'}
+    for(let k=0;k<PPS;k++){const n=sy*PPS+k+1,has=n<=freed;c+=`<div class="icell${has?'':' no'}">${img(has?INSIG[n-1]:INSIG_G[n-1])}<span>${has?L(PNAMES[n-1]):'???'}${has&&medals[n]?' <i>★</i>':''}</span></div>`}cols+=c+'</div>'}
   showOv(`<div class="panel wide glass"><div class="head"><h2>${tt('Condecorações','Decorations')}</h2><button class="x" id="bBack">${SV.close}</button></div><p>${tt(`${Math.min(NP,freed)} de ${NP} insígnias. Cada planeta libertado dá a sua. ★ = medalha de pontaria.`,`${Math.min(NP,freed)} of ${NP} insignias. Each liberated planet awards its own. ★ = accuracy medal.`)}</p><div class="iboard">${cols}</div></div>`);
   $('bBack').onclick=backFromSub;setUI()}
 function goHome(){hideOv();tfire=false;aimTouch=null;drag=null;prevOv='main';setState('title');setUI();showMainMenu()}

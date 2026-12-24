@@ -35,12 +35,21 @@ button:disabled{opacity:.32;filter:saturate(.2)}
 .ib:active{transform:scale(.92)}.ib svg{width:54%;height:54%}
 .ib.off{opacity:.45}
 /* tiro na viagem */
-#fire{position:absolute;right:clamp(14px,4vw,40px);bottom:clamp(14px,6vh,40px);width:clamp(64px,19vh,96px);height:clamp(64px,19vh,96px);border-radius:50%;
+#ui{--fs:clamp(88px,27vh,128px);--js:clamp(118px,38vh,176px);--jl:max(clamp(14px,4vw,40px),calc(env(safe-area-inset-left) + 6px));--jb:clamp(12px,5vh,34px)}
+#fire::before{content:'';position:absolute;inset:-6px -60px -60px -8px;border-radius:44% 0 0 0}
+/* direcional redondo e transparente */
+#stick{position:absolute;left:var(--jl);bottom:var(--jb);width:var(--js);height:var(--js);border-radius:50%;box-sizing:border-box;pointer-events:none;display:none;
+  border:1.5px solid rgba(255,255,255,.38);background:radial-gradient(circle,rgba(64,232,255,.04) 0%,rgba(64,232,255,.1) 70%,rgba(255,255,255,.05) 100%)}
+#stick svg{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+#stick i{position:absolute;left:31%;top:31%;width:38%;height:38%;border-radius:50%;box-sizing:border-box;border:1.5px solid rgba(255,255,255,.6);background:radial-gradient(circle,rgba(64,232,255,.3),rgba(64,232,255,.1) 75%)}
+#stick.on{border-color:rgba(64,232,255,.8)}#stick.on i{background:radial-gradient(circle,rgba(64,232,255,.6),rgba(64,232,255,.25) 75%)}
+#stick.teach{border-color:#ffe03c;animation:tjs .8s ease-in-out infinite}@keyframes tjs{50%{box-shadow:0 0 0 10px rgba(255,224,60,.18),0 0 26px #ffe03c}}
+#fire{position:absolute;right:clamp(14px,4vw,40px);bottom:clamp(14px,6vh,40px);width:var(--fs);height:var(--fs);border-radius:50%;
   background:radial-gradient(circle,rgba(255,79,216,.18) 0%,rgba(255,255,255,.07) 60%,rgba(255,255,255,.03) 72%);border:1.5px solid rgba(255,255,255,.45);
   box-shadow:inset 0 0 18px rgba(255,79,216,.25),0 0 18px rgba(255,79,216,.18);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
   display:flex;align-items:center;justify-content:center;transition:transform .08s}
 #fire svg{width:58%;height:58%}#fire.on{transform:scale(.92);background:radial-gradient(circle,rgba(255,79,216,.45),rgba(255,79,216,.15) 62%,rgba(255,255,255,.05) 74%)}
-#pw{position:absolute;right:calc(clamp(14px,4vw,40px) + clamp(64px,19vh,96px)/2 - clamp(44px,13vh,60px)/2);bottom:calc(clamp(14px,6vh,40px) + clamp(64px,19vh,96px) + 10px);display:flex;flex-direction:column;gap:8px}
+#pw{position:absolute;right:calc(clamp(14px,4vw,40px) + var(--fs)/2 - clamp(44px,13vh,60px)/2);bottom:calc(clamp(14px,6vh,40px) + var(--fs) + 10px);display:flex;flex-direction:column;gap:8px}
 .pb{position:relative;width:clamp(44px,13vh,60px);height:clamp(44px,13vh,60px);border-radius:50%;display:none;align-items:center;justify-content:center;border:2px solid var(--c);
   background:radial-gradient(circle,color-mix(in srgb,var(--c) 45%,transparent),rgba(14,11,38,.6) 70%);box-shadow:0 0 14px color-mix(in srgb,var(--c) 50%,transparent);transition:transform .08s}
 .pb:active{transform:scale(.9)}.pb img{width:56%;image-rendering:pixelated}.pb b{position:absolute;right:-4px;top:-4px;min-width:18px;height:18px;border-radius:9px;background:#fff;color:#14102c;font:700 12px/18px 'Pixelify Sans',sans-serif;text-align:center}
@@ -49,7 +58,7 @@ button:disabled{opacity:.32;filter:saturate(.2)}
 @keyframes pbAlarm{0%,100%{transform:scale(1);background:radial-gradient(circle,rgba(255,216,74,.55),rgba(14,11,38,.6) 70%);box-shadow:0 0 10px rgba(255,216,74,.5)}50%{transform:scale(1.16);background:radial-gradient(circle,rgba(255,80,60,.85),rgba(255,140,40,.4) 70%);box-shadow:0 0 34px rgba(255,120,50,1)}}
 @keyframes pbRing{0%{transform:scale(1);opacity:1}100%{transform:scale(1.9);opacity:0}}@keyframes pbBlink{0%,100%{box-shadow:0 0 6px rgba(255,216,74,.4)}50%{box-shadow:0 0 22px rgba(255,216,74,1);transform:scale(1.07)}}
 .pb.cool{filter:grayscale(.8) brightness(.7)}
-#wsel{position:absolute;right:calc(clamp(14px,4vw,40px) + clamp(64px,19vh,96px) + 12px);bottom:clamp(18px,7vh,44px);display:none;gap:6px;align-items:flex-end}
+#wsel{position:absolute;right:calc(clamp(14px,4vw,40px) + var(--fs) + 12px);bottom:clamp(18px,7vh,44px);display:none;gap:6px;align-items:flex-end}
 .wb{width:clamp(28px,8vh,38px);height:clamp(28px,8vh,38px);border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(14,11,38,.55);border:1.5px solid rgba(255,255,255,.22);
   -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:transform .1s}
 .wb{position:relative}.wb img{width:60%;image-rendering:pixelated}
@@ -57,22 +66,21 @@ button:disabled{opacity:.32;filter:saturate(.2)}
 .wb.hot img{filter:grayscale(1) brightness(.55)}.wb.hot{border-color:#ff4040;animation:wbHot .5s steps(2) infinite}
 .wb.go{animation:wbGo .5s ease-in-out infinite;border-color:#fff;z-index:2}
 #tut{position:absolute;inset:0;display:none;pointer-events:none;z-index:4}#tut.on{display:block}
-#tut .tzone{position:absolute;left:3vw;bottom:6vh;width:42vw;height:52vh;border:3px dashed rgba(255,224,60,.85);border-radius:22px;background:rgba(255,224,60,.07);display:none;animation:tz 1s ease-in-out infinite}
-@keyframes tz{50%{border-color:rgba(255,255,255,.95);background:rgba(255,224,60,.14)}}
-#tut .tthumb{position:absolute;left:50%;top:22%;width:clamp(44px,15vh,66px);height:clamp(62px,21vh,92px);margin-left:calc(clamp(44px,15vh,66px)/-2);animation:tth 1.6s ease-in-out infinite}
-@keyframes tth{0%,100%{transform:translateX(-11vw)}50%{transform:translateX(11vw)}}
-#tut .tarr{position:absolute;top:30%;color:#ffe03c;font-size:clamp(18px,6vh,30px);animation:swp .5s steps(2) infinite}#tut .tarr.l{left:6%}#tut .tarr.r{right:6%}
+#tut .tzone{position:absolute;left:var(--jl);bottom:var(--jb);width:var(--js);height:var(--js);display:none}
+#tut .tthumb{position:absolute;left:50%;top:42%;width:clamp(44px,15vh,66px);height:clamp(62px,21vh,92px);margin-left:calc(clamp(44px,15vh,66px)/-2);animation:tth 1.6s ease-in-out infinite}
+@keyframes tth{0%,100%{transform:translateX(-9vh)}50%{transform:translateX(9vh)}}
+#tut .tarr{display:none}
 #tut .tlab{position:absolute;display:none;background:rgba(10,8,30,.88);border:2px solid #ffe03c;color:#fff;font-weight:700;border-radius:12px;padding:8px 14px;font-size:clamp(15px,4.8vh,22px);line-height:1.25;text-align:center;box-shadow:0 0 18px rgba(255,224,60,.45)}
 #tut .tlab small{display:block;font-weight:400;font-size:.72em;color:#d8d4f0;margin-top:3px}
-#tut .tl{left:3vw;width:42vw;bottom:calc(58vh + 10px);box-sizing:border-box}
-#tut .tr{right:clamp(14px,4vw,40px);bottom:calc(clamp(14px,6vh,40px) + clamp(64px,19vh,96px) + 18px);max-width:46vw}
-#tut .tr::after{content:'▼';position:absolute;right:calc(clamp(64px,19vh,96px)/2 - 8px);bottom:-1.3em;color:#ffe03c;animation:swa .5s ease-in-out infinite}
+#tut .tl{left:3vw;width:42vw;bottom:calc(var(--jb) + var(--js) + 16px);box-sizing:border-box}
+#tut .tr{right:clamp(14px,4vw,40px);bottom:calc(clamp(14px,6vh,40px) + var(--fs) + 18px);max-width:46vw}
+#tut .tr::after{content:'▼';position:absolute;right:calc(var(--fs)/2 - 8px);bottom:-1.3em;color:#ffe03c;animation:swa .5s ease-in-out infinite}
 #tut .tok{position:absolute;left:0;right:0;top:34%;text-align:center;display:none;color:#5cff6a;font-weight:700;font-size:clamp(26px,9vh,44px);text-shadow:0 0 10px #000,0 0 20px #5cff6a;animation:tok .5s ease-out}
 @keyframes tok{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
 #tSkip{position:absolute;top:clamp(56px,16vh,80px);left:50%;transform:translateX(-50%);pointer-events:auto;font:inherit;font-size:clamp(13px,3.8vh,16px);color:#d8d4f0;background:rgba(10,8,30,.7);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 16px}
 #tut.move .tzone,#tut.move .tl{display:block}#tut.fire .tr{display:block}#tut.ok .tok{display:block}
 #fire.teach{animation:teach .8s ease-in-out infinite;z-index:5}@keyframes teach{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,224,60,.9)}50%{transform:scale(1.28);box-shadow:0 0 0 12px rgba(255,224,60,0),0 0 26px #ffe03c}}
-#swap{position:absolute;right:calc(clamp(14px,4vw,40px) + clamp(64px,19vh,96px) + 12px);bottom:calc(clamp(18px,7vh,44px) + clamp(28px,8vh,38px) + 22px);display:none;flex-direction:column;align-items:center;pointer-events:none;z-index:3}
+#swap{position:absolute;right:calc(clamp(14px,4vw,40px) + var(--fs) + 12px);bottom:calc(clamp(18px,7vh,44px) + clamp(28px,8vh,38px) + 22px);display:none;flex-direction:column;align-items:center;pointer-events:none;z-index:3}
 #swap b{background:#ff3048;color:#fff;font-weight:700;font-size:clamp(13px,4vh,18px);letter-spacing:.06em;padding:5px 12px;border-radius:9px;box-shadow:0 0 0 2px #fff,0 0 18px #ff3048;animation:swp .4s steps(2) infinite;white-space:nowrap}#swap i{color:#fff;font-style:normal;font-size:clamp(12px,3.6vh,16px);line-height:1;margin-top:2px;animation:swa .5s ease-in-out infinite}#swap.cool b{background:#3a3a58;box-shadow:0 0 0 2px #ff6040;animation:none}#swap.cool i{display:none}
 @keyframes swp{50%{background:#fff;color:#ff3048}}@keyframes swa{50%{transform:translateY(5px)}}
 .wb.on.hot{border-color:#ff4040;box-shadow:0 0 0 2px #ff4040,0 0 14px #ff4040}
@@ -81,7 +89,7 @@ button:disabled{opacity:.32;filter:saturate(.2)}
 #fire.hot{border-color:#ff4040;background:radial-gradient(circle,rgba(255,64,64,.35),rgba(255,64,64,.08) 70%);filter:grayscale(.4)}.wb.on{border-color:var(--wc);box-shadow:0 0 0 2px var(--wc),0 0 14px var(--wc);transform:translateY(-4px);background:rgba(14,11,38,.8)}
 .ab.sup{background:linear-gradient(160deg,#fff6c0,#40e8ff 50%,#1a68a8);box-shadow:0 4px 0 rgba(0,0,0,.5),0 0 18px rgba(64,232,255,.6),inset 0 2px 0 rgba(255,255,255,.5)}
 .pips i.s{background:#ffd84a}
-#turbo{position:absolute;left:50%;bottom:clamp(16px,8vh,48px);transform:translateX(-50%);display:none;align-items:center;justify-content:center;width:clamp(120px,32vh,170px);height:clamp(56px,16vh,80px);border-radius:999px;
+#turbo{position:absolute;left:50%;bottom:22vh;transform:translateX(-50%);display:none;align-items:center;justify-content:center;width:clamp(120px,32vh,170px);height:clamp(56px,16vh,80px);border-radius:999px;
   font-size:clamp(18px,6vh,28px);font-weight:700;letter-spacing:.08em;color:#fff;background:linear-gradient(120deg,#40e8ff,#8a40ff);box-shadow:0 0 30px rgba(140,64,255,.7),inset 0 2px 0 rgba(255,255,255,.4);animation:tb .35s steps(2) infinite}
 #turbo:active{transform:translateX(-50%) scale(.94)}@keyframes tb{50%{box-shadow:0 0 50px rgba(64,232,255,.9),inset 0 2px 0 rgba(255,255,255,.4)}}
 /* defesas: ícone + selo de eficácia contra o golpe que vem */
@@ -187,7 +195,7 @@ button:disabled{opacity:.32;filter:saturate(.2)}
 </head>
 <body>
 <div id="stage"><canvas id="c"></canvas>
-  <div id="ui"><div id="tut"><div class="tzone"><div class="tthumb"><svg viewBox="0 0 40 56" width="100%" height="100%"><circle cx="20" cy="12" r="10" fill="rgba(255,224,60,.25)" stroke="#ffe03c" stroke-width="2"/><path d="M13 14c0-4 3-6 7-6s7 2 7 6v16l5 3c3 2 4 5 3 8l-3 9c-1 3-4 5-7 5h-9c-4 0-7-3-7-7V30c0-2 1-3 3-3h1z" fill="#fff" stroke="#1a1a2e" stroke-width="2" stroke-linejoin="round"/><path d="M16 15c0-2 2-3 4-3s4 1 4 3v4h-8z" fill="#ffd0c0"/></svg></div><div class="tarr l"><svg viewBox="0 0 10 12" width="0.8em" height="1em"><polygon points="10,0 10,12 0,6" fill="#ffe03c"/></svg></div><div class="tarr r"><svg viewBox="0 0 10 12" width="0.8em" height="1em"><polygon points="0,0 0,12 10,6" fill="#ffe03c"/></svg></div></div><div class="tlab tl"></div><div class="tlab tr"></div><div class="tok"></div><button id="tSkip"></button></div><div id="swap"><b></b><i>▼</i></div><div id="top"><button class="ib glass" id="bPause" aria-label="Pausa"></button><button class="ib glass" id="bSound" aria-label="Som"></button></div><div id="pw"><button class="pb" id="bSup" style="--c:#ffd84a" aria-label="Super míssil"></button><button class="pb" id="bShield" style="--c:#40e8ff" aria-label="Campo de força"></button></div><button id="fire" aria-label="Atirar"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="20" cy="20" r="11" opacity=".9"/><path d="M20 3v8M20 29v8M3 20h8M29 20h8" opacity=".9"/><circle cx="20" cy="20" r="2.4" fill="#ff4fd8" stroke="none"/></svg></button><div id="wsel"></div><button id="turbo">TURBO!</button><div id="bat"></div></div>
+  <div id="ui"><div id="tut"><div class="tzone"><div class="tthumb"><svg viewBox="0 0 40 56" width="100%" height="100%"><circle cx="20" cy="12" r="10" fill="rgba(255,224,60,.25)" stroke="#ffe03c" stroke-width="2"/><path d="M13 14c0-4 3-6 7-6s7 2 7 6v16l5 3c3 2 4 5 3 8l-3 9c-1 3-4 5-7 5h-9c-4 0-7-3-7-7V30c0-2 1-3 3-3h1z" fill="#fff" stroke="#1a1a2e" stroke-width="2" stroke-linejoin="round"/><path d="M16 15c0-2 2-3 4-3s4 1 4 3v4h-8z" fill="#ffd0c0"/></svg></div><div class="tarr l"><svg viewBox="0 0 10 12" width="0.8em" height="1em"><polygon points="10,0 10,12 0,6" fill="#ffe03c"/></svg></div><div class="tarr r"><svg viewBox="0 0 10 12" width="0.8em" height="1em"><polygon points="0,0 0,12 10,6" fill="#ffe03c"/></svg></div></div><div class="tlab tl"></div><div class="tlab tr"></div><div class="tok"></div><button id="tSkip"></button></div><div id="swap"><b></b><i>▼</i></div><div id="top"><button class="ib glass" id="bPause" aria-label="Pausa"></button><button class="ib glass" id="bSound" aria-label="Som"></button></div><div id="pw"><button class="pb" id="bSup" style="--c:#ffd84a" aria-label="Super míssil"></button><button class="pb" id="bShield" style="--c:#40e8ff" aria-label="Campo de força"></button></div><div id="stick"><svg viewBox="0 0 100 100" fill="#fff"><path d="M50 6l7 9H43zM50 94l7-9H43zM6 50l9-7v14zM94 50l-9-7v14z"/></svg><i></i></div><button id="fire" aria-label="Atirar"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="20" cy="20" r="11" opacity=".9"/><path d="M20 3v8M20 29v8M3 20h8M29 20h8" opacity=".9"/><circle cx="20" cy="20" r="2.4" fill="#ff4fd8" stroke="none"/></svg></button><div id="wsel"></div><button id="turbo">TURBO!</button><div id="bat"></div></div>
   <div id="ov"></div>
 </div>
 <div id="rot"><div class="ph"></div><span id="rotT">Gire o celular para jogar</span></div>
@@ -1051,14 +1059,14 @@ let lockO=null,aimTouch=null;
 // mini tutorial da primeira viagem: pilotar com o polegar esquerdo, atirar com o direito (uns 10 s)
 let TUT=null;
 function tutSet(step){TUT.step=step;TUT.t=0;const el=$('tut');el.className='on '+(step==='move'?'move':step==='fire'?'fire':'ok');
-  fireB.classList.toggle('teach',step==='fire');
-  if(step==='move')el.querySelector('.tl').innerHTML=tt('ARRASTE O DEDÃO AQUI<small>para mover a nave para os lados</small>','DRAG YOUR THUMB HERE<small>to move the ship around</small>');
+  fireB.classList.toggle('teach',step==='fire');$('stick').classList.toggle('teach',step==='move');
+  if(step==='move')el.querySelector('.tl').innerHTML=tt('USE O DIRECIONAL<small>para pilotar a nave</small>','USE THE STICK<small>to fly the ship</small>');
   if(step==='fire')el.querySelector('.tr').innerHTML=tt('SEGURE AQUI PARA ATIRAR<small>a mira é automática · ou toque num alvo</small>','HOLD HERE TO FIRE<small>auto-aim · or tap a target</small>');
   if(step==='ok1')el.querySelector('.tok').textContent=tt('MUITO BEM!','WELL DONE!');
   if(step==='ok2')el.querySelector('.tok').textContent=tt('PRONTO! BOA VIAGEM!','READY! GOOD LUCK!');
   $('tSkip').textContent=tt('Pular ›','Skip ›')}
 function tutStart(){TUT={step:'move',t:0,mv:0,lx:p.x,ly:p.y,ft:0,h0:0,wave:0};$('tut').classList.add('on');tutSet('move')}
-function tutEnd(){if(!TUT)return;TUT=null;store.set('pe_tut',1);$('tut').className='';fireB.classList.remove('teach');patT=1.2;shotsF=0;shotsH=0;hits=0;objs=objs.filter(o=>!o.tut)}
+function tutEnd(){if(!TUT)return;TUT=null;$('stick').classList.remove('teach');store.set('pe_tut',1);$('tut').className='';fireB.classList.remove('teach');patT=1.2;shotsF=0;shotsH=0;hits=0;objs=objs.filter(o=>!o.tut)}
 function tutSync(){const el=$('tut');if(!TUT||state!=='travel'){el.classList.remove('on');fireB.classList.remove('teach')}else{el.classList.add('on');fireB.classList.toggle('teach',TUT.step==='fire')}}
 function tutUpdate(dt){const T=TUT;T.t+=dt;legT=Math.max(0,legT-dt);patT=Math.max(patT,2);p.inv=Math.max(p.inv,0.5);
   if(T.step==='move'){if(drag||keys['arrowleft']||keys['arrowright']||keys['arrowup']||keys['arrowdown']||keys['a']||keys['d'])T.mv+=Math.abs(p.x-T.lx)+Math.abs(p.y-T.ly);T.lx=p.x;T.ly=p.y;
@@ -1125,10 +1133,10 @@ function updateTravel(dt){const sp=tspeed();movePlayer(dt);updateCapture(dt);if(
     else if(o.kind==='turret'){o.z-=sp*dt;o.fire-=dt;if(o.fire<=0&&o.z<6.5&&o.z>2.2&&o.shots<3){enemyShot(o,2.0);o.shots++;o.fire=0.85}}
     else{o.z-=sp*dt;if(o.kind==='fence'||o.kind==='mine'||o.kind==='ring')o.t+=dt;if(o.kind==='sat')o.rot+=o.vr*dt}
     if(o.kind==='ast'){o.rot+=o.vr*dt;o.x+=o.dx*dt;o.y+=o.dy*dt}
-    if(o.kind==='crystal'||o.kind==='item'){o.t+=dt;if(o.z<1.4){const dx=p.x-o.x,dy=p.y-o.y;if(Math.hypot(dx,dy)<0.45){o.x+=dx*dt*5;o.y+=dy*dt*5}}}
+    if(o.kind==='crystal'||o.kind==='item'){o.t+=dt;const e=Math.min(1,dt*3);o.x+=(clamp(o.x,-0.88,0.88)-o.x)*e;o.y+=(clamp(o.y,-0.4,0.32)-o.y)*e;if(o.z<1.7){const dx=p.x-o.x,dy=p.y-o.y,m=Math.min(1,dt*7);if(Math.hypot(dx,dy)<0.58){o.x+=dx*m;o.y+=dy*m}}}
     if(pz>ZS&&o.z<=ZS){const d=Math.hypot(o.x-p.x,o.y-p.y);
-      if(o.kind==='item'){if(d<0.32){o.dead=true;getItem(o)}}
-      else if(o.kind==='crystal'){if(d<0.3){o.dead=true;sfx.pickup();const[sx,sy]=proj(o.x,o.y,ZS);gainCrystal(sx,sy)}}
+      if(o.kind==='item'){if(d<0.36){o.dead=true;getItem(o)}}
+      else if(o.kind==='crystal'){if(d<0.36){o.dead=true;sfx.pickup();const[sx,sy]=proj(o.x,o.y,ZS);gainCrystal(sx,sy)}}
       else if(o.kind==='ast'){if(d<o.r+0.08+SH().hit){o.dead=true;travelHit()}}
       else if(o.kind==='pillar'){if(Math.abs(o.x-p.x)<o.r+0.07)travelHit()}
 
@@ -1147,12 +1155,17 @@ function updateTravel(dt){const sp=tspeed();movePlayer(dt);updateCapture(dt);if(
   objs=objs.filter(o=>!o.dead);
   if(state==='travel'&&!D&&legT>legLen&&!objs.some(o=>o.kind!=='crystal'&&o.kind!=='ring'&&o.z>ZS)){objs=[];tshots=[];startDuel(leg===2)}}
 // controle: arrastar move a nave na mesma medida do dedo (teclado: setas)
-let drag=null;
-function movePlayer(dt){let ix=0,iy=0;
+// direcional: dedo no círculo = velocidade na direção apontada; fora dele, na metade esquerda, arrasto como antes
+let drag=null,stickK='';
+function syncStick(){const j=drag&&drag.joy?drag:null,el=$('stick'),k=j?j.jx.toFixed(2)+','+j.jy.toFixed(2):'';if(k===stickK)return;stickK=k;el.classList.toggle('on',!!j);el.lastElementChild.style.transform=j?`translate(${j.jx*80}%,${j.jy*80}%)`:''}
+function stickMove(d,x,y){const b=$('stick').getBoundingClientRect(),R=b.width*0.36;let jx=(x-b.left-b.width/2)/R,jy=(y-b.top-b.height/2)/R;const m=Math.hypot(jx,jy);if(m>1){jx/=m;jy/=m}d.jx=jx;d.jy=jy}
+function inStick(x,y){const b=$('stick').getBoundingClientRect();return b.width>0&&Math.hypot(x-b.left-b.width/2,y-b.top-b.height/2)<b.width*0.62}
+function movePlayer(dt){let ix=0,iy=0;syncStick();
   if(keys.arrowleft||keys.a)ix=-1;if(keys.arrowright||keys.d)ix=1;if(keys.arrowup||keys.w)iy=-1;if(keys.arrowdown||keys.s)iy=1;
   const ox=p.x,oy=p.y;
   if(ix||iy){p.tx+=ix*1.1*SH().spd*dt;p.ty+=iy*0.8*SH().spd*dt}
-  if(drag&&(drag.dx||drag.dy)){p.tx+=drag.dx;p.ty+=drag.dy;drag.dx=drag.dy=0}
+  if(drag&&drag.joy){const m=Math.hypot(drag.jx,drag.jy),g=m<0.12?0:0.3*Math.pow((m-0.12)/0.88,1.2)/m;p.tx=p.x+drag.jx*g;p.ty=p.y+drag.jy*g}
+  else if(drag&&(drag.dx||drag.dy)){p.tx+=drag.dx;p.ty+=drag.dy;drag.dx=drag.dy=0}
   p.tx=clamp(p.tx,-PX,PX);p.ty=clamp(p.ty,-PY,PY);
   {const ddx=p.tx-p.x,ddy=p.ty-p.y;const k=Math.min(1,dt*5);let mx=ddx*k,my=ddy*k;const lim=1.3*SH().spd*dt;const m=Math.hypot(mx,my);if(m>lim){mx*=lim/m;my*=lim/m}p.x+=mx;p.y+=my}
 
@@ -1702,7 +1715,7 @@ let wuiKey='';function updWeapUI(force){if(!wsel||state!=='travel')return;const 
   for(const b of wsel.children){const i=+b.dataset.w;const f=b.querySelector('.wbar i');if(f){f.style.width=Math.round(wch[i]*100)+'%';f.style.background=wlock[i]?'#ff4040':wch[i]<0.3?'#ffb020':WEAP[i].col}
     b.classList.toggle('hot',!!wlock[i]);b.classList.toggle('go',!!cur&&i!==tw&&!wlock[i]&&wch[i]>0.5)}
   fireB.classList.toggle('hot',!!cur);fireB.dataset.hot=tt('QUENTE','HOT');const sw=$('swap'),alt=S.weap.some(i=>i!==tw&&!wlock[i]&&wch[i]>0.5);sw.style.display=cur?'flex':'none';sw.classList.toggle('cool',!alt);sw.querySelector('b').textContent=alt?tt('TROQUE A ARMA','SWITCH WEAPON'):tt('ESFRIANDO...','COOLING...')}
-function setUI(){bat.innerHTML='';$('swap').style.display='none';tutSync();turboB.style.display=state==='travel'&&cap?'flex':'none';fireB.style.display=state==='travel'||state==='turret'&&TT&&TT.phase==='fight'?'':'none';wsel.style.display=state==='travel'&&S.weap.length>1?'flex':'none';syncPw();
+function setUI(){bat.innerHTML='';$('stick').style.display=state==='travel'?'block':'none';syncStick();$('stick').classList.toggle('teach',!!TUT&&TUT.step==='move');$('swap').style.display='none';tutSync();turboB.style.display=state==='travel'&&cap?'flex':'none';fireB.style.display=state==='travel'||state==='turret'&&TT&&TT.phase==='fight'?'':'none';wsel.style.display=state==='travel'&&S.weap.length>1?'flex':'none';syncPw();
   if(state==='travel'){wsel.innerHTML='';S.weap.slice().sort((a,b)=>a-b).forEach(i=>{const b=mk(img(ICONS[i]),'wb'+(i===tw?' on':''),()=>{tw=i;sfx.pickup();setUI()});b.style.setProperty('--wc',WEAP[i].col);b.dataset.w=i;const bar=document.createElement('span');bar.className='wbar';bar.append(document.createElement('i'));b.append(bar);wsel.append(b)});updWeapUI(true);}
   $('top').style.display=['travel','battle','alert'].includes(state)?'flex':'none';
   if(state==='battle'&&B){
@@ -1727,15 +1740,16 @@ const stage=$('stage');
 stage.addEventListener('pointerdown',e=>{initAudio();if(e.target.closest('button'))return;const r=stage.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
   if(state==='title'&&!ovShown){if(TESTC){startTurret(TESTC);TT.test=1;return}showMainMenu();return}
   if(state==='turret'){drag={id:e.pointerId,lx:e.clientX,ly:e.clientY,dx:0,dy:0};try{stage.setPointerCapture(e.pointerId)}catch(_){}return}
-  if(state==='travel'){if(x<W*0.5&&!drag&&!pickAt(x,y)){{drag={id:e.pointerId,lx:e.clientX,ly:e.clientY,dx:0,dy:0};try{stage.setPointerCapture(e.pointerId)}catch(_){}}}
-    else{aimTouch={id:e.pointerId,x,y};tfireCd=Math.min(tfireCd,0);try{stage.setPointerCapture(e.pointerId)}catch(_){}}return}
+  if(state==='travel'){const js=inStick(e.clientX,e.clientY);
+    if((x<W*0.5||js)&&!drag){drag={id:e.pointerId,lx:e.clientX,ly:e.clientY,dx:0,dy:0,joy:js,jx:0,jy:0};if(js)stickMove(drag,e.clientX,e.clientY);try{stage.setPointerCapture(e.pointerId)}catch(_){}}
+    else if(!js&&(x>=W*0.5||pickAt(x,y))){aimTouch={id:e.pointerId,x,y};tfireCd=Math.min(tfireCd,0);try{stage.setPointerCapture(e.pointerId)}catch(_){}}return}
   if(state==='battle'&&B){if(B.phase==='atiming'){attackTap();return}if(B.phase==='dtiming'){defenseTap();return}
     if(B.phase==='choose')for(const[i,en2]of B.enemies.entries())if(!en2.dead&&Math.abs(x-en2.x)<en2.size/2+4&&Math.abs(y-en2.y)<en2.size/2+4){B.target=i;sfx.pickup()}}
   if(state==='map'){const si=mapSysAt(x,y);if(si>=0){pickSys(si);return}const s0=sysOf(sel);for(let k=0;k<PPS;k++){const n=s0*PPS+k+1;const[px,py]=planetPos(n);if(Math.abs(x-px)<14&&Math.abs(y-py)<14&&n<=freed+1){sel=n;sfx.pickup();setUI()}}}
   if(state==='arrive'&&stateT>3)arriveDone()});
-stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();if(state==='turret'&&TT&&drag&&e.pointerId===drag.id){TT.ax+=(e.clientX-drag.lx)/r.width*W*1.25;TT.ay+=(e.clientY-drag.ly)/r.height*H*1.25;drag.lx=e.clientX;drag.ly=e.clientY;return}if(aimTouch&&e.pointerId===aimTouch.id){aimTouch.x=(e.clientX-r.left)/r.width*W;aimTouch.y=(e.clientY-r.top)/r.height*H;return}if(!drag||e.pointerId!==drag.id)return;
+stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();if(state==='turret'&&TT&&drag&&e.pointerId===drag.id){TT.ax+=(e.clientX-drag.lx)/r.width*W*1.25;TT.ay+=(e.clientY-drag.ly)/r.height*H*1.25;drag.lx=e.clientX;drag.ly=e.clientY;return}if(aimTouch&&e.pointerId===aimTouch.id){aimTouch.x=(e.clientX-r.left)/r.width*W;aimTouch.y=(e.clientY-r.top)/r.height*H;return}if(!drag||e.pointerId!==drag.id)return;if(drag.joy){stickMove(drag,e.clientX,e.clientY);return}
   drag.dx+=(e.clientX-drag.lx)/r.width*1.5*Math.min(1.15,SH().spd+0.1);drag.dy+=(e.clientY-drag.ly)/r.height*0.9*Math.min(1.15,SH().spd+0.1);drag.lx=e.clientX;drag.ly=e.clientY});
-const endDrag=e=>{if(drag&&e.pointerId===drag.id)drag=null;if(aimTouch&&e.pointerId===aimTouch.id)aimTouch=null};stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
+const endDrag=e=>{if(drag&&e.pointerId===drag.id){if(drag.joy){p.tx=p.x+(p.tx-p.x)*0.3;p.ty=p.y+(p.ty-p.y)*0.3}drag=null}if(aimTouch&&e.pointerId===aimTouch.id)aimTouch=null};stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
 for(const[id,fn]of[['bSup',useSuper],['bShield',useShield]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();fn()});
 $('tSkip').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sfx.click();tutEnd()});
 fireB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();tfire=true;fireB.classList.add('on');try{fireB.setPointerCapture(e.pointerId)}catch(_){}});
@@ -1768,10 +1782,10 @@ function showMainMenu(){prevOv='main';ov.classList.add('low');
   <div class="row"><button class="mb" id="mHelp">${SV.help}${tt('Como jogar','How to play')}</button><button class="mb" id="mExit">${SV.exit}${tt('Sair','Exit')}</button></div><div class="row bot">${freed>0?`<button class="mb warn sm" id="mReset">${SV.reset}${tt('Recomeçar do zero','Start over')}</button>`:''}<div class="lang"><button data-l="en" class="${LANG==='en'?'on':''}">English</button><button data-l="pt" class="${LANG==='pt'?'on':''}">Português</button></div></div></div>`);
   ov.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);sfx.pickup&&sfx.pickup();showMainMenu();setUI()});
   $('mGo').onclick=goMap;$('mHelp').onclick=showHelp;$('mAlb').onclick=showAlbum;$('mBoard').onclick=showBoard;$('mExit').onclick=exitGame;if($('mReset'))$('mReset').onclick=()=>{if(ov.dataset.c==='1'){freed=0;score=0;disc={};lives=3;supers=0;gauge=0;saveProg();RUNSEED=1+Math.floor(Math.random()*1e6);store.set('pe_seed',RUNSEED);buildRoute();medals={};store.set('pe_med',{});store.set('pe3_freed',0);store.set('pe3_score',0);store.set('pe5_disc',{});ov.dataset.c='';goMap()}else{ov.dataset.c='1';$('mReset').innerHTML=SV.reset+tt('Toque de novo para confirmar','Tap again to confirm')}}}
-const HELP_PT=[['Viagem','Arraste o dedo na metade esquerda para pilotar. Toque num alvo na metade direita para atirar nele (segure para continuar) ou use o botão de tiro, que mira sozinho no alvo travado. Cada arma esquenta: quando esquentar, troque. Junte 10 cristais para ganhar um SUPER MÍSSIL; com 3 guardados, os cristais viram vida extra. Corações consertam parte do casco, e 3 peças azuis montam um campo de força.'],
+const HELP_PT=[['Viagem','Use o direcional redondo (ou arraste o dedo na metade esquerda) para pilotar. Toque num alvo na metade direita para atirar nele (segure para continuar) ou use o botão de tiro, que mira sozinho no alvo travado. Cada arma esquenta: quando esquentar, troque. Junte 10 cristais para ganhar um SUPER MÍSSIL; com 3 guardados, os cristais viram vida extra. Corações consertam parte do casco, e 3 peças azuis montam um campo de força.'],
  ['Chefes','No fim de cada trecho surge um monstro protegido por um escudo. Aprenda o ritmo dele: o aviso vermelho anuncia o golpe. Na investida, saia do alvo vermelho; nos tiros e nas fileiras de energia, vá para o lado livre (o X piscando mostra por onde cada projétil passa).'],
  ['Hora de atirar','Depois de cada golpe o monstro fica exausto: o escudo cai e a barra fica amarela. Atire nessa janela. A arma certa para o tipo dele (+) causa o dobro de dano, e o SUPER MÍSSIL arranca um bom pedaço da vida dele.']];
-const HELP_EN=[['Flight','Drag your finger on the left half to fly. Tap a target on the right half to shoot it (hold to keep firing), or use the fire button, which locks on by itself. Each weapon overheats: when it does, switch. Collect 10 crystals for a SUPER MISSILE; with 3 stored, crystals become extra lives. Hearts repair part of the hull, and 3 blue parts build a force field.'],
+const HELP_EN=[['Flight','Use the round stick (or drag your finger on the left half) to fly. Tap a target on the right half to shoot it (hold to keep firing), or use the fire button, which locks on by itself. Each weapon overheats: when it does, switch. Collect 10 crystals for a SUPER MISSILE; with 3 stored, crystals become extra lives. Hearts repair part of the hull, and 3 blue parts build a force field.'],
  ['Bosses','At the end of each stretch a monster appears behind a shield. Learn its rhythm: the red warning announces each attack. When it charges, leave the red target; against shots and energy rows, move to the open side (the flashing X shows where each projectile will pass).'],
  ['Strike back','After each attack the monster is exhausted: the shield drops and its bar turns yellow. Fire in that window. The right weapon for its type (+) deals double damage, and the SUPER MISSILE takes a big chunk of its health.']];
 function showHelp(){ov.classList.remove('low');

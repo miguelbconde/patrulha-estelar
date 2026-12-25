@@ -42,7 +42,7 @@ button:disabled{opacity:.32;filter:saturate(.2)}
   border:1.5px solid rgba(255,255,255,.38);background:radial-gradient(circle,rgba(64,232,255,.04) 0%,rgba(64,232,255,.1) 70%,rgba(255,255,255,.05) 100%)}
 #stick i{position:absolute;left:31%;top:31%;width:38%;height:38%;border-radius:50%;box-sizing:border-box;border:1.5px solid rgba(255,255,255,.6);background:radial-gradient(circle,rgba(64,232,255,.3),rgba(64,232,255,.1) 75%)}
 #stick.on{border-color:rgba(64,232,255,.8)}#stick.on i{background:radial-gradient(circle,rgba(64,232,255,.6),rgba(64,232,255,.25) 75%)}
-#stick.teach{border-color:#ffe03c;animation:tjs .8s ease-in-out infinite}@keyframes tjs{50%{box-shadow:0 0 0 10px rgba(255,224,60,.18),0 0 26px #ffe03c}}
+#stick.hold{box-shadow:0 0 18px rgba(64,232,255,.45)}#stick.teach{border-color:#ffe03c;animation:tjs .8s ease-in-out infinite}@keyframes tjs{50%{box-shadow:0 0 0 10px rgba(255,224,60,.18),0 0 26px #ffe03c}}
 #fire{position:absolute;right:clamp(14px,4vw,40px);bottom:clamp(14px,6vh,40px);width:var(--fs);height:var(--fs);border-radius:50%;
   background:radial-gradient(circle,rgba(255,79,216,.18) 0%,rgba(255,255,255,.07) 60%,rgba(255,255,255,.03) 72%);border:1.5px solid rgba(255,255,255,.45);
   box-shadow:inset 0 0 18px rgba(255,79,216,.25),0 0 18px rgba(255,79,216,.18);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
@@ -1069,7 +1069,7 @@ let lockO=null,aimTouch=null;
 let TUT=null;
 function tutSet(step){TUT.step=step;TUT.t=0;const el=$('tut');el.className='on '+(step==='move'?'move':step==='fire'?'fire':'ok');
   fireB.classList.toggle('teach',step==='fire');$('stick').classList.toggle('teach',step==='move');
-  if(step==='move')el.querySelector('.tl').innerHTML=tt('ARRASTE O DEDÃO AQUI<small>para pilotar a nave</small>','DRAG YOUR THUMB HERE<small>to fly the ship</small>');
+  if(step==='move')el.querySelector('.tl').innerHTML=tt('ARRASTE O DEDÃO AQUI<small>segure para continuar indo</small>','DRAG YOUR THUMB HERE<small>hold to keep going</small>');
   if(step==='fire')el.querySelector('.tr').innerHTML=tt('SEGURE AQUI PARA ATIRAR<small>a mira é automática · ou toque num alvo</small>','HOLD HERE TO FIRE<small>auto-aim · or tap a target</small>');
   if(step==='ok1')el.querySelector('.tok').textContent=tt('MUITO BEM!','WELL DONE!');
   if(step==='ok2')el.querySelector('.tok').textContent=tt('PRONTO! BOA VIAGEM!','READY! GOOD LUCK!');
@@ -1164,12 +1164,22 @@ function updateTravel(dt){const sp=tspeed();movePlayer(dt);updateCapture(dt);if(
   objs=objs.filter(o=>!o.dead);
   if(state==='travel'&&!D&&legT>legLen&&!objs.some(o=>o.kind!=='crystal'&&o.kind!=='ring'&&o.z>ZS)){objs=[];tshots=[];startDuel(leg===2)}}
 // controle: arrastar move a nave na mesma medida do dedo (teclado: setas)
-// o círculo só mostra o dedo: a pilotagem é o arrasto de sempre em toda a metade esquerda (calibragem aprovada por Miguel; não mudar)
+// pilotagem = arrasto em toda a metade esquerda (calibragem aprovada por Miguel; não mudar) + dedo parado longe do centro = a nave continua naquela direção
+// o centro (sx,sy) segue o dedo a no máximo HOLDR de distância; assim, voltar um pouco o dedo já interrompe a continuação
 let stickK='';
-function syncStick(){const j=drag&&drag.sx!==undefined?drag:null,el=$('stick');let x=0,y=0;if(j){const R=(el.offsetWidth||140)*0.31;x=(j.lx-j.sx)/R;y=(j.ly-j.sy)/R;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}}
-  const k=j?x.toFixed(2)+','+y.toFixed(2):'';if(k===stickK)return;stickK=k;el.classList.toggle('on',!!j);el.lastElementChild.style.transform=j?`translate(${x*82}%,${y*82}%)`:''}
+const HOLDR=60,HOLD0=32;
+function syncStick(){const j=drag&&drag.sx!==undefined?drag:null,el=$('stick');const x=j?(j.lx-j.sx)/HOLDR:0,y=j?(j.ly-j.sy)/HOLDR:0;
+  const k=j?x.toFixed(2)+','+y.toFixed(2)+(j.ht>0):'';if(k===stickK)return;stickK=k;el.classList.toggle('on',!!j);el.classList.toggle('hold',!!j&&j.ht>0);el.lastElementChild.style.transform=j?`translate(${x*82}%,${y*82}%)`:''}
+function holdMove(d,dt){let ox=d.lx-d.sx,oy=d.ly-d.sy,m=Math.hypot(ox,oy);if(m>HOLDR){d.sx+=ox*(1-HOLDR/m);d.sy+=oy*(1-HOLDR/m);ox=d.lx-d.sx;oy=d.ly-d.sy;m=HOLDR}
+  if(d.px===undefined){d.px=d.lx;d.py=d.ly;d.wx=d.wy=d.qt=d.ht=0}
+  const a=1-Math.exp(-dt*14);d.wx+=((d.lx-d.px)/Math.max(dt,0.001)-d.wx)*a;d.wy+=((d.ly-d.py)/Math.max(dt,0.001)-d.wy)*a;d.px=d.lx;d.py=d.ly;
+  const quiet=m>HOLD0&&Math.hypot(d.wx,d.wy)<(d.ht>0?110:45);d.qt=quiet?d.qt+dt:0;
+  if(d.qt>0.08){d.ht+=dt;const v=Math.min(1.15,SH().spd+0.1)*0.9*Math.min(1,d.ht/0.25)*Math.min(1,(m-HOLD0)/18);const ux=ox/m,uy=oy/m;
+    if(Math.abs(ux)>0.38)p.tx+=ux*v*dt;if(Math.abs(uy)>0.38)p.ty+=uy*v*0.6*dt}
+  else if(d.ht>0)holdEnd(d)}
+function holdEnd(d){if(d.ht>0){d.ht=0;p.tx=p.x+(p.tx-p.x)*0.4;p.ty=p.y+(p.ty-p.y)*0.4}}
 let drag=null;
-function movePlayer(dt){let ix=0,iy=0;syncStick();
+function movePlayer(dt){let ix=0,iy=0;if(drag&&drag.sx!==undefined)holdMove(drag,dt);syncStick();
   if(keys.arrowleft||keys.a)ix=-1;if(keys.arrowright||keys.d)ix=1;if(keys.arrowup||keys.w)iy=-1;if(keys.arrowdown||keys.s)iy=1;
   const ox=p.x,oy=p.y;
   if(ix||iy){p.tx+=ix*1.1*SH().spd*dt;p.ty+=iy*0.8*SH().spd*dt}
@@ -1756,7 +1766,7 @@ stage.addEventListener('pointerdown',e=>{initAudio();if(e.target.closest('button
   if(state==='arrive'&&stateT>3)arriveDone()});
 stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();if(state==='turret'&&TT&&drag&&e.pointerId===drag.id){TT.ax+=(e.clientX-drag.lx)/r.width*W*1.25;TT.ay+=(e.clientY-drag.ly)/r.height*H*1.25;drag.lx=e.clientX;drag.ly=e.clientY;return}if(aimTouch&&e.pointerId===aimTouch.id){aimTouch.x=(e.clientX-r.left)/r.width*W;aimTouch.y=(e.clientY-r.top)/r.height*H;return}if(!drag||e.pointerId!==drag.id)return;
   drag.dx+=(e.clientX-drag.lx)/r.width*1.5*Math.min(1.15,SH().spd+0.1);drag.dy+=(e.clientY-drag.ly)/r.height*0.9*Math.min(1.15,SH().spd+0.1);drag.lx=e.clientX;drag.ly=e.clientY});
-const endDrag=e=>{if(drag&&e.pointerId===drag.id){drag=null}if(aimTouch&&e.pointerId===aimTouch.id)aimTouch=null};stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
+const endDrag=e=>{if(drag&&e.pointerId===drag.id){holdEnd(drag);drag=null}if(aimTouch&&e.pointerId===aimTouch.id)aimTouch=null};stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
 for(const[id,fn]of[['bSup',useSuper],['bShield',useShield]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();fn()});
 $('tSkip').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sfx.click();tutEnd()});
 fireB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();tfire=true;fireB.classList.add('on');try{fireB.setPointerCapture(e.pointerId)}catch(_){}});
@@ -1789,10 +1799,10 @@ function showMainMenu(){prevOv='main';ov.classList.add('low');
   <div class="row"><button class="mb" id="mHelp">${SV.help}${tt('Como jogar','How to play')}</button><button class="mb" id="mExit">${SV.exit}${tt('Sair','Exit')}</button></div><div class="row bot">${freed>0?`<button class="mb warn sm" id="mReset">${SV.reset}${tt('Recomeçar do zero','Start over')}</button>`:''}<div class="lang"><button data-l="en" class="${LANG==='en'?'on':''}">English</button><button data-l="pt" class="${LANG==='pt'?'on':''}">Português</button></div></div></div>`);
   ov.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);sfx.pickup&&sfx.pickup();showMainMenu();setUI()});
   $('mGo').onclick=goMap;$('mHelp').onclick=showHelp;$('mAlb').onclick=showAlbum;$('mBoard').onclick=showBoard;$('mExit').onclick=exitGame;if($('mReset'))$('mReset').onclick=()=>{if(ov.dataset.c==='1'){freed=0;score=0;disc={};lives=3;supers=0;gauge=0;saveProg();RUNSEED=1+Math.floor(Math.random()*1e6);store.set('pe_seed',RUNSEED);buildRoute();medals={};store.set('pe_med',{});store.set('pe3_freed',0);store.set('pe3_score',0);store.set('pe5_disc',{});ov.dataset.c='';goMap()}else{ov.dataset.c='1';$('mReset').innerHTML=SV.reset+tt('Toque de novo para confirmar','Tap again to confirm')}}}
-const HELP_PT=[['Viagem','Arraste o dedo na metade esquerda para pilotar. Toque num alvo na metade direita para atirar nele (segure para continuar) ou use o botão de tiro, que mira sozinho no alvo travado. Cada arma esquenta: quando esquentar, troque. Junte 10 cristais para ganhar um SUPER MÍSSIL; com 3 guardados, os cristais viram vida extra. Corações consertam parte do casco, e 3 peças azuis montam um campo de força.'],
+const HELP_PT=[['Viagem','Arraste o dedo na metade esquerda para pilotar; mantenha o dedo parado para continuar indo na mesma direção. Toque num alvo na metade direita para atirar nele (segure para continuar) ou use o botão de tiro, que mira sozinho no alvo travado. Cada arma esquenta: quando esquentar, troque. Junte 10 cristais para ganhar um SUPER MÍSSIL; com 3 guardados, os cristais viram vida extra. Corações consertam parte do casco, e 3 peças azuis montam um campo de força.'],
  ['Chefes','No fim de cada trecho surge um monstro protegido por um escudo. Aprenda o ritmo dele: o aviso vermelho anuncia o golpe. Na investida, saia do alvo vermelho; nos tiros e nas fileiras de energia, vá para o lado livre (o X piscando mostra por onde cada projétil passa).'],
  ['Hora de atirar','Depois de cada golpe o monstro fica exausto: o escudo cai e a barra fica amarela. Atire nessa janela. A arma certa para o tipo dele (+) causa o dobro de dano, e o SUPER MÍSSIL arranca um bom pedaço da vida dele.']];
-const HELP_EN=[['Flight','Drag your finger on the left half to fly. Tap a target on the right half to shoot it (hold to keep firing), or use the fire button, which locks on by itself. Each weapon overheats: when it does, switch. Collect 10 crystals for a SUPER MISSILE; with 3 stored, crystals become extra lives. Hearts repair part of the hull, and 3 blue parts build a force field.'],
+const HELP_EN=[['Flight','Drag your finger on the left half to fly; hold it still to keep going the same way. Tap a target on the right half to shoot it (hold to keep firing), or use the fire button, which locks on by itself. Each weapon overheats: when it does, switch. Collect 10 crystals for a SUPER MISSILE; with 3 stored, crystals become extra lives. Hearts repair part of the hull, and 3 blue parts build a force field.'],
  ['Bosses','At the end of each stretch a monster appears behind a shield. Learn its rhythm: the red warning announces each attack. When it charges, leave the red target; against shots and energy rows, move to the open side (the flashing X shows where each projectile will pass).'],
  ['Strike back','After each attack the monster is exhausted: the shield drops and its bar turns yellow. Fire in that window. The right weapon for its type (+) deals double damage, and the SUPER MISSILE takes a big chunk of its health.']];
 function showHelp(){ov.classList.remove('low');

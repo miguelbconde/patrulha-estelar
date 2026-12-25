@@ -40,7 +40,6 @@ button:disabled{opacity:.32;filter:saturate(.2)}
 /* direcional redondo e transparente */
 #stick{position:absolute;left:var(--jl);bottom:var(--jb);width:var(--js);height:var(--js);border-radius:50%;box-sizing:border-box;pointer-events:none;display:none;
   border:1.5px solid rgba(255,255,255,.38);background:radial-gradient(circle,rgba(64,232,255,.04) 0%,rgba(64,232,255,.1) 70%,rgba(255,255,255,.05) 100%)}
-#stick svg{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
 #stick i{position:absolute;left:31%;top:31%;width:38%;height:38%;border-radius:50%;box-sizing:border-box;border:1.5px solid rgba(255,255,255,.6);background:radial-gradient(circle,rgba(64,232,255,.3),rgba(64,232,255,.1) 75%)}
 #stick.on{border-color:rgba(64,232,255,.8)}#stick.on i{background:radial-gradient(circle,rgba(64,232,255,.6),rgba(64,232,255,.25) 75%)}
 #stick.teach{border-color:#ffe03c;animation:tjs .8s ease-in-out infinite}@keyframes tjs{50%{box-shadow:0 0 0 10px rgba(255,224,60,.18),0 0 26px #ffe03c}}
@@ -195,7 +194,7 @@ button:disabled{opacity:.32;filter:saturate(.2)}
 </head>
 <body>
 <div id="stage"><canvas id="c"></canvas>
-  <div id="ui"><div id="tut"><div class="tzone"><div class="tthumb"><svg viewBox="0 0 40 56" width="100%" height="100%"><circle cx="20" cy="12" r="10" fill="rgba(255,224,60,.25)" stroke="#ffe03c" stroke-width="2"/><path d="M13 14c0-4 3-6 7-6s7 2 7 6v16l5 3c3 2 4 5 3 8l-3 9c-1 3-4 5-7 5h-9c-4 0-7-3-7-7V30c0-2 1-3 3-3h1z" fill="#fff" stroke="#1a1a2e" stroke-width="2" stroke-linejoin="round"/><path d="M16 15c0-2 2-3 4-3s4 1 4 3v4h-8z" fill="#ffd0c0"/></svg></div><div class="tarr l"><svg viewBox="0 0 10 12" width="0.8em" height="1em"><polygon points="10,0 10,12 0,6" fill="#ffe03c"/></svg></div><div class="tarr r"><svg viewBox="0 0 10 12" width="0.8em" height="1em"><polygon points="0,0 0,12 10,6" fill="#ffe03c"/></svg></div></div><div class="tlab tl"></div><div class="tlab tr"></div><div class="tok"></div><button id="tSkip"></button></div><div id="swap"><b></b><i>▼</i></div><div id="top"><button class="ib glass" id="bPause" aria-label="Pausa"></button><button class="ib glass" id="bSound" aria-label="Som"></button></div><div id="pw"><button class="pb" id="bSup" style="--c:#ffd84a" aria-label="Super míssil"></button><button class="pb" id="bShield" style="--c:#40e8ff" aria-label="Campo de força"></button></div><div id="stick"><svg viewBox="0 0 100 100" fill="#fff"><path d="M50 6l7 9H43zM50 94l7-9H43zM6 50l9-7v14zM94 50l-9-7v14z"/></svg><i></i></div><button id="fire" aria-label="Atirar"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="20" cy="20" r="11" opacity=".9"/><path d="M20 3v8M20 29v8M3 20h8M29 20h8" opacity=".9"/><circle cx="20" cy="20" r="2.4" fill="#ff4fd8" stroke="none"/></svg></button><div id="wsel"></div><button id="turbo">TURBO!</button><div id="bat"></div></div>
+  <div id="ui"><div id="tut"><div class="tzone"><div class="tthumb"><svg viewBox="0 0 40 56" width="100%" height="100%"><circle cx="20" cy="12" r="10" fill="rgba(255,224,60,.25)" stroke="#ffe03c" stroke-width="2"/><path d="M13 14c0-4 3-6 7-6s7 2 7 6v16l5 3c3 2 4 5 3 8l-3 9c-1 3-4 5-7 5h-9c-4 0-7-3-7-7V30c0-2 1-3 3-3h1z" fill="#fff" stroke="#1a1a2e" stroke-width="2" stroke-linejoin="round"/><path d="M16 15c0-2 2-3 4-3s4 1 4 3v4h-8z" fill="#ffd0c0"/></svg></div><div class="tarr l"><svg viewBox="0 0 10 12" width="0.8em" height="1em"><polygon points="10,0 10,12 0,6" fill="#ffe03c"/></svg></div><div class="tarr r"><svg viewBox="0 0 10 12" width="0.8em" height="1em"><polygon points="0,0 0,12 10,6" fill="#ffe03c"/></svg></div></div><div class="tlab tl"></div><div class="tlab tr"></div><div class="tok"></div><button id="tSkip"></button></div><div id="swap"><b></b><i>▼</i></div><div id="top"><button class="ib glass" id="bPause" aria-label="Pausa"></button><button class="ib glass" id="bSound" aria-label="Som"></button></div><div id="pw"><button class="pb" id="bSup" style="--c:#ffd84a" aria-label="Super míssil"></button><button class="pb" id="bShield" style="--c:#40e8ff" aria-label="Campo de força"></button></div><div id="stick"><i></i></div><button id="fire" aria-label="Atirar"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="20" cy="20" r="11" opacity=".9"/><path d="M20 3v8M20 29v8M3 20h8M29 20h8" opacity=".9"/><circle cx="20" cy="20" r="2.4" fill="#ff4fd8" stroke="none"/></svg></button><div id="wsel"></div><button id="turbo">TURBO!</button><div id="bat"></div></div>
   <div id="ov"></div>
 </div>
 <div id="rot"><div class="ph"></div><span id="rotT">Gire o celular para jogar</span></div>
@@ -501,12 +500,22 @@ function text(str,x,y,col='#fff',s=1,align='left',shadow=true){
   if(shadow){draw(x+s,y+s,'#000');if(s>1){draw(x-1,y,'#000');draw(x+s+1,y,'#000')}}draw(x,y,col);return w}
 
 // ------------------------------------------------------------ efeitos sonoros (sem música)
-let AC=null,sfxGain=null,noiseBuf=null,pulses={};let soundOn=store.get('pe_sound',true);
+let AC=null,sfxGain=null,noiseBuf=null,pulses={};let soundOn=store.get('pe_sound',true);if(!store.get('pe_snd45',0)){store.set('pe_snd45',1);store.set('pe_sound',true);soundOn=true}// religa uma vez (v45)
 // o iPhone só libera o som em toque completo (touchend/click): destravar ali também, com um som mudo
-function unlockAudio(){initAudio();if(!AC)return;try{if(AC.state!=='running')AC.resume();if(!AC._ok){const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0);AC._ok=1}}catch(e){}}
-for(const ev of['touchend','click','keydown'])document.addEventListener(ev,unlockAudio,{capture:true,passive:true});
-function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return}
-  try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+// e ele pode deixar o som "ligado" porém mudo depois de uma ligação, tela apagada ou troca de app: nesse caso, refaz tudo no toque seguinte
+let acStale=false,acChk=null;
+function audioMode(){try{if(navigator.audioSession)navigator.audioSession.type=soundOn?'playback':'ambient'}catch(e){}}
+function rebuildAudio(){const old=AC;AC=null;MUS.on=false;MUS.gain=MUS.rev=MUS.dly=null;MUS.blockUntil=0;acStale=false;acChk=null;try{old&&old.close().catch(()=>{})}catch(e){}initAudio()}
+function unlockAudio(){initAudio();if(!AC)return;try{
+  const now=performance.now(),run=AC.state==='running';
+  if(acChk&&now-acChk.t>600){if(run?AC.currentTime-acChk.c<0.05:acChk.bad>=1)acStale=true}
+  if(AC.state==='closed'||acStale)rebuildAudio();
+  else if(!acChk||now-acChk.t>600)acChk={t:now,c:AC.currentTime,bad:run?0:(acChk?acChk.bad:0)+1};
+  if(!AC)return;if(AC.state!=='running')AC.resume().catch(()=>{});
+  if(!AC._ok){const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0);AC._ok=1}}catch(e){}}
+for(const ev of['touchend','pointerup','click','keydown'])document.addEventListener(ev,unlockAudio,{capture:true,passive:true});
+function initAudio(){if(AC){if(AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{});return}
+  audioMode();  try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   sfxGain=AC.createGain();sfxGain.gain.value=soundOn?0.35:0;sfxGain.connect(AC.destination);
   noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   for(const duty of [0.125,0.25,0.5]){const n=32,re=new Float32Array(n),im=new Float32Array(n);
@@ -545,7 +554,7 @@ const sfx={
  power(){if(!AC)return;const t=AC.currentTime;[0,4,7,12,16,19,24].forEach((n,i)=>tone(t+i*0.045,mf(72+n),0.12,0.12,0.25))},
  fanfare(){if(!AC)return;const t=AC.currentTime;[[72,.12],[76,.12],[79,.12],[84,.45],[79,.15],[84,.7]].reduce((tt,[n,d])=>{
    tone(tt,mf(n),d,0.13,0.25);tone(tt,mf(n-12),d,0.12,'triangle');return tt+d},t)}};
-function toggleSound(){soundOn=!soundOn;store.set('pe_sound',soundOn);if(MUS.gain)MUS.gain.gain.setValueAtTime(soundOn?0.9:0,AC.currentTime);if(sfxGain)sfxGain.gain.setValueAtTime(soundOn?0.35:0,AC.currentTime);
+function toggleSound(){soundOn=!soundOn;store.set('pe_sound',soundOn);audioMode();if(MUS.gain)MUS.gain.gain.setValueAtTime(soundOn?0.9:0,AC.currentTime);if(sfxGain)sfxGain.gain.setValueAtTime(soundOn?0.35:0,AC.currentTime);
   document.getElementById('bSound').style.opacity=soundOn?1:0.4}
 // ------------------------------------------------------------ trilha original: sintetizador 16 bits, mi menor, 140 bpm
 const NOTE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};const nm=s=>{const m=s.match(/^([A-G])(#|b)?(\d)$/);return 12*(+m[3]+1)+NOTE[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)};
@@ -911,7 +920,7 @@ function popup(txt,x,y,col='#fff',s=1){pops.push({txt,x,y,col,s,t:0})}
 // ------------------------------------------------------------ viagem
 const PX=1.15,PY=0.55;
 function startFase(n){TT=null;pulse=null;salvo=[];D=null;shieldT=0;cap=null;initAudio();sfx.sting();hits=0;fase=n;S=stats(Math.min(freed,n-1));hp=S.hp;en=S.en;shotsF=0;shotsH=0;wch.fill(1);wlock.fill(0);leg=0;legT=0;legLen=Math.min(42,26+n*0.7);objs=[];B=null;
-  p.x=p.y=p.vx=p.vy=0;p.tx=p.ty=0;jv.x=jv.y=0;p.inv=1;rng=seeded(n*1013+7);patT=2.4;tshots=[];
+  p.x=p.y=p.vx=p.vy=0;p.tx=p.ty=0;p.inv=1;rng=seeded(n*1013+7);patT=2.4;tshots=[];
   faseMons=ROUTE[n].slice();
   TUT=null;setState('travel');if(n===1&&!store.get('pe_tut',0))tutStart();setUI();msg=TUT?null:{t:4,txt:n===1&&freed===0?'ARRASTE O DEDO PARA PILOTAR':'RUMO A '+PNAMES[n-1]+': '+specialsOf(n).map(k=>SPECIAL_NAMES[k]).join(' E '),col:'#ffe03c'}}
 function interval(){return Math.max(1.5,2.8-fase*0.05)}
@@ -1060,7 +1069,7 @@ let lockO=null,aimTouch=null;
 let TUT=null;
 function tutSet(step){TUT.step=step;TUT.t=0;const el=$('tut');el.className='on '+(step==='move'?'move':step==='fire'?'fire':'ok');
   fireB.classList.toggle('teach',step==='fire');$('stick').classList.toggle('teach',step==='move');
-  if(step==='move')el.querySelector('.tl').innerHTML=tt('USE O DIRECIONAL<small>para pilotar a nave</small>','USE THE STICK<small>to fly the ship</small>');
+  if(step==='move')el.querySelector('.tl').innerHTML=tt('ARRASTE O DEDÃO AQUI<small>para pilotar a nave</small>','DRAG YOUR THUMB HERE<small>to fly the ship</small>');
   if(step==='fire')el.querySelector('.tr').innerHTML=tt('SEGURE AQUI PARA ATIRAR<small>a mira é automática · ou toque num alvo</small>','HOLD HERE TO FIRE<small>auto-aim · or tap a target</small>');
   if(step==='ok1')el.querySelector('.tok').textContent=tt('MUITO BEM!','WELL DONE!');
   if(step==='ok2')el.querySelector('.tok').textContent=tt('PRONTO! BOA VIAGEM!','READY! GOOD LUCK!');
@@ -1155,21 +1164,15 @@ function updateTravel(dt){const sp=tspeed();movePlayer(dt);updateCapture(dt);if(
   objs=objs.filter(o=>!o.dead);
   if(state==='travel'&&!D&&legT>legLen&&!objs.some(o=>o.kind!=='crystal'&&o.kind!=='ring'&&o.z>ZS)){objs=[];tshots=[];startDuel(leg===2)}}
 // controle: arrastar move a nave na mesma medida do dedo (teclado: setas)
-// direcional: dedo no círculo = velocidade na direção apontada; fora dele, na metade esquerda, arrasto como antes
-let drag=null,stickK='';const jv={x:0,y:0};
-function syncStick(){const j=drag&&drag.joy?drag:null,el=$('stick'),k=j?j.jx.toFixed(2)+','+j.jy.toFixed(2):'';if(k===stickK)return;stickK=k;el.classList.toggle('on',!!j);el.lastElementChild.style.transform=j?`translate(${j.jx*82}%,${j.jy*82}%)`:''}
-function stickMove(d,x,y){const b=$('stick').getBoundingClientRect(),R=b.width*0.42;let jx=(x-b.left-b.width/2)/R,jy=(y-b.top-b.height/2)/R;const m=Math.hypot(jx,jy);if(m>1){jx/=m;jy/=m}d.jx=jx;d.jy=jy}
-function inStick(x,y){const b=$('stick').getBoundingClientRect();return b.width>0&&Math.hypot(x-b.left-b.width/2,y-b.top-b.height/2)<b.width*0.62}
+// o círculo só mostra o dedo: a pilotagem é o arrasto de sempre em toda a metade esquerda (calibragem aprovada por Miguel; não mudar)
+let stickK='';
+function syncStick(){const j=drag&&drag.sx!==undefined?drag:null,el=$('stick');let x=0,y=0;if(j){const R=(el.offsetWidth||140)*0.31;x=(j.lx-j.sx)/R;y=(j.ly-j.sy)/R;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}}
+  const k=j?x.toFixed(2)+','+y.toFixed(2):'';if(k===stickK)return;stickK=k;el.classList.toggle('on',!!j);el.lastElementChild.style.transform=j?`translate(${x*82}%,${y*82}%)`:''}
+let drag=null;
 function movePlayer(dt){let ix=0,iy=0;syncStick();
   if(keys.arrowleft||keys.a)ix=-1;if(keys.arrowright||keys.d)ix=1;if(keys.arrowup||keys.w)iy=-1;if(keys.arrowdown||keys.s)iy=1;
   const ox=p.x,oy=p.y;
   if(ix||iy){p.tx+=ix*1.1*SH().spd*dt;p.ty+=iy*0.8*SH().spd*dt}
-  // direcional com peso: pouco dedo = ajuste fino; acelera aos poucos e freia macio, sem passar do ponto
-  {const j=drag&&drag.joy?drag:null;let gx=0,gy=0;if(j){const m=Math.hypot(j.jx,j.jy);if(m>0.14){const g=(0.44+0.43*SH().spd)*Math.pow((m-0.14)/0.86,1.7)/m;gx=j.jx*g;gy=j.jy*g*0.65}}
-    if(drag&&!j||ix||iy)jv.x=jv.y=0;
-    else if(j||Math.abs(jv.x)+Math.abs(jv.y)>0.01){const go=(v,g)=>v+(g-v)*(1-Math.exp(-dt*(Math.abs(g)<Math.abs(v)||g*v<0?11:5)));jv.x=go(jv.x,gx);jv.y=go(jv.y,gy);
-      p.x=clamp(p.x+jv.x*dt,-PX,PX);p.y=clamp(p.y+jv.y*dt,-PY,PY);if(Math.abs(p.x)>=PX)jv.x=0;if(Math.abs(p.y)>=PY)jv.y=0;p.tx=p.x;p.ty=p.y}
-    else jv.x=jv.y=0}
   if(drag&&(drag.dx||drag.dy)){p.tx+=drag.dx;p.ty+=drag.dy;drag.dx=drag.dy=0}
   p.tx=clamp(p.tx,-PX,PX);p.ty=clamp(p.ty,-PY,PY);
   {const ddx=p.tx-p.x,ddy=p.ty-p.y;const k=Math.min(1,dt*5);let mx=ddx*k,my=ddy*k;const lim=1.3*SH().spd*dt;const m=Math.hypot(mx,my);if(m>lim){mx*=lim/m;my*=lim/m}p.x+=mx;p.y+=my}
@@ -1745,14 +1748,13 @@ const stage=$('stage');
 stage.addEventListener('pointerdown',e=>{initAudio();if(e.target.closest('button'))return;const r=stage.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
   if(state==='title'&&!ovShown){if(TESTC){startTurret(TESTC);TT.test=1;return}showMainMenu();return}
   if(state==='turret'){drag={id:e.pointerId,lx:e.clientX,ly:e.clientY,dx:0,dy:0};try{stage.setPointerCapture(e.pointerId)}catch(_){}return}
-  if(state==='travel'){const js=inStick(e.clientX,e.clientY);
-    if((x<W*0.5||js)&&!drag){drag={id:e.pointerId,lx:e.clientX,ly:e.clientY,dx:0,dy:0,joy:js,jx:0,jy:0};if(js)stickMove(drag,e.clientX,e.clientY);try{stage.setPointerCapture(e.pointerId)}catch(_){}}
-    else if(!js&&(x>=W*0.5||pickAt(x,y))){aimTouch={id:e.pointerId,x,y};tfireCd=Math.min(tfireCd,0);try{stage.setPointerCapture(e.pointerId)}catch(_){}}return}
+  if(state==='travel'){if(x<W*0.5&&!drag){drag={id:e.pointerId,lx:e.clientX,ly:e.clientY,dx:0,dy:0,sx:e.clientX,sy:e.clientY};try{stage.setPointerCapture(e.pointerId)}catch(_){}}
+    else if(x>=W*0.5||pickAt(x,y)){aimTouch={id:e.pointerId,x,y};tfireCd=Math.min(tfireCd,0);try{stage.setPointerCapture(e.pointerId)}catch(_){}}return}
   if(state==='battle'&&B){if(B.phase==='atiming'){attackTap();return}if(B.phase==='dtiming'){defenseTap();return}
     if(B.phase==='choose')for(const[i,en2]of B.enemies.entries())if(!en2.dead&&Math.abs(x-en2.x)<en2.size/2+4&&Math.abs(y-en2.y)<en2.size/2+4){B.target=i;sfx.pickup()}}
   if(state==='map'){const si=mapSysAt(x,y);if(si>=0){pickSys(si);return}const s0=sysOf(sel);for(let k=0;k<PPS;k++){const n=s0*PPS+k+1;const[px,py]=planetPos(n);if(Math.abs(x-px)<14&&Math.abs(y-py)<14&&n<=freed+1){sel=n;sfx.pickup();setUI()}}}
   if(state==='arrive'&&stateT>3)arriveDone()});
-stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();if(state==='turret'&&TT&&drag&&e.pointerId===drag.id){TT.ax+=(e.clientX-drag.lx)/r.width*W*1.25;TT.ay+=(e.clientY-drag.ly)/r.height*H*1.25;drag.lx=e.clientX;drag.ly=e.clientY;return}if(aimTouch&&e.pointerId===aimTouch.id){aimTouch.x=(e.clientX-r.left)/r.width*W;aimTouch.y=(e.clientY-r.top)/r.height*H;return}if(!drag||e.pointerId!==drag.id)return;if(drag.joy){stickMove(drag,e.clientX,e.clientY);return}
+stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();if(state==='turret'&&TT&&drag&&e.pointerId===drag.id){TT.ax+=(e.clientX-drag.lx)/r.width*W*1.25;TT.ay+=(e.clientY-drag.ly)/r.height*H*1.25;drag.lx=e.clientX;drag.ly=e.clientY;return}if(aimTouch&&e.pointerId===aimTouch.id){aimTouch.x=(e.clientX-r.left)/r.width*W;aimTouch.y=(e.clientY-r.top)/r.height*H;return}if(!drag||e.pointerId!==drag.id)return;
   drag.dx+=(e.clientX-drag.lx)/r.width*1.5*Math.min(1.15,SH().spd+0.1);drag.dy+=(e.clientY-drag.ly)/r.height*0.9*Math.min(1.15,SH().spd+0.1);drag.lx=e.clientX;drag.ly=e.clientY});
 const endDrag=e=>{if(drag&&e.pointerId===drag.id){drag=null}if(aimTouch&&e.pointerId===aimTouch.id)aimTouch=null};stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
 for(const[id,fn]of[['bSup',useSuper],['bShield',useShield]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();fn()});
@@ -1787,10 +1789,10 @@ function showMainMenu(){prevOv='main';ov.classList.add('low');
   <div class="row"><button class="mb" id="mHelp">${SV.help}${tt('Como jogar','How to play')}</button><button class="mb" id="mExit">${SV.exit}${tt('Sair','Exit')}</button></div><div class="row bot">${freed>0?`<button class="mb warn sm" id="mReset">${SV.reset}${tt('Recomeçar do zero','Start over')}</button>`:''}<div class="lang"><button data-l="en" class="${LANG==='en'?'on':''}">English</button><button data-l="pt" class="${LANG==='pt'?'on':''}">Português</button></div></div></div>`);
   ov.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);sfx.pickup&&sfx.pickup();showMainMenu();setUI()});
   $('mGo').onclick=goMap;$('mHelp').onclick=showHelp;$('mAlb').onclick=showAlbum;$('mBoard').onclick=showBoard;$('mExit').onclick=exitGame;if($('mReset'))$('mReset').onclick=()=>{if(ov.dataset.c==='1'){freed=0;score=0;disc={};lives=3;supers=0;gauge=0;saveProg();RUNSEED=1+Math.floor(Math.random()*1e6);store.set('pe_seed',RUNSEED);buildRoute();medals={};store.set('pe_med',{});store.set('pe3_freed',0);store.set('pe3_score',0);store.set('pe5_disc',{});ov.dataset.c='';goMap()}else{ov.dataset.c='1';$('mReset').innerHTML=SV.reset+tt('Toque de novo para confirmar','Tap again to confirm')}}}
-const HELP_PT=[['Viagem','Use o direcional redondo (ou arraste o dedo na metade esquerda) para pilotar. Toque num alvo na metade direita para atirar nele (segure para continuar) ou use o botão de tiro, que mira sozinho no alvo travado. Cada arma esquenta: quando esquentar, troque. Junte 10 cristais para ganhar um SUPER MÍSSIL; com 3 guardados, os cristais viram vida extra. Corações consertam parte do casco, e 3 peças azuis montam um campo de força.'],
+const HELP_PT=[['Viagem','Arraste o dedo na metade esquerda para pilotar. Toque num alvo na metade direita para atirar nele (segure para continuar) ou use o botão de tiro, que mira sozinho no alvo travado. Cada arma esquenta: quando esquentar, troque. Junte 10 cristais para ganhar um SUPER MÍSSIL; com 3 guardados, os cristais viram vida extra. Corações consertam parte do casco, e 3 peças azuis montam um campo de força.'],
  ['Chefes','No fim de cada trecho surge um monstro protegido por um escudo. Aprenda o ritmo dele: o aviso vermelho anuncia o golpe. Na investida, saia do alvo vermelho; nos tiros e nas fileiras de energia, vá para o lado livre (o X piscando mostra por onde cada projétil passa).'],
  ['Hora de atirar','Depois de cada golpe o monstro fica exausto: o escudo cai e a barra fica amarela. Atire nessa janela. A arma certa para o tipo dele (+) causa o dobro de dano, e o SUPER MÍSSIL arranca um bom pedaço da vida dele.']];
-const HELP_EN=[['Flight','Use the round stick (or drag your finger on the left half) to fly. Tap a target on the right half to shoot it (hold to keep firing), or use the fire button, which locks on by itself. Each weapon overheats: when it does, switch. Collect 10 crystals for a SUPER MISSILE; with 3 stored, crystals become extra lives. Hearts repair part of the hull, and 3 blue parts build a force field.'],
+const HELP_EN=[['Flight','Drag your finger on the left half to fly. Tap a target on the right half to shoot it (hold to keep firing), or use the fire button, which locks on by itself. Each weapon overheats: when it does, switch. Collect 10 crystals for a SUPER MISSILE; with 3 stored, crystals become extra lives. Hearts repair part of the hull, and 3 blue parts build a force field.'],
  ['Bosses','At the end of each stretch a monster appears behind a shield. Learn its rhythm: the red warning announces each attack. When it charges, leave the red target; against shots and energy rows, move to the open side (the flashing X shows where each projectile will pass).'],
  ['Strike back','After each attack the monster is exhausted: the shield drops and its bar turns yellow. Fire in that window. The right weapon for its type (+) deals double damage, and the SUPER MISSILE takes a big chunk of its health.']];
 function showHelp(){ov.classList.remove('low');
@@ -1833,8 +1835,8 @@ function showGameOver(){ov.classList.remove('low');const sc=score,f=fase;const p
 function showVictory(){store.set('pe3_freed',NP);ov.classList.remove('low');showOv(`<div class="panel glass"><h2>${tt('Galáxia salva!','Galaxy saved!')}</h2><p>${tt(`Os ${NP} planetas estão livres e o dragão Fumanchu foi derrotado.`,`All ${NP} planets are free and the Fumanchu Dragon has fallen.`)}<br>${score} ${tt('pontos','points')}</p>
   <button class="mb pri" id="vMap">${SV.map}${tt('Ver o mapa','View map')}</button></div>`);$('vMap').onclick=goMap}
 // tela apagada ou app em segundo plano: solta os toques presos e pausa; na volta, religa o som e o relógio
-function onHide(){tfire=false;drag=null;aimTouch=null;try{fireB.classList.remove('on')}catch(e){}for(const k in keys)keys[k]=false;if(state==='travel'||state==='turret'&&TT&&TT.phase==='fight')pauseGame()}
-function onShow(){last=performance.now();try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}layout()}
+function onHide(){if(AC)acStale=true;tfire=false;drag=null;aimTouch=null;try{fireB.classList.remove('on')}catch(e){}for(const k in keys)keys[k]=false;if(state==='travel'||state==='turret'&&TT&&TT.phase==='fight')pauseGame()}
+function onShow(){last=performance.now();try{if(AC&&AC.state!=='running')AC.resume().catch(()=>{})}catch(e){}layout()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)onHide();else onShow()});addEventListener('pagehide',onHide);addEventListener('pageshow',onShow);addEventListener('blur',()=>{tfire=false;drag=null;aimTouch=null});
 // tela cheia: a largura interna acompanha o formato da tela (altura fixa de 180 pixels de jogo)
 function layout(){const vw=innerWidth,vh=innerHeight;if(!vw||!vh)return;

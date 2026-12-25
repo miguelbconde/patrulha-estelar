@@ -911,7 +911,7 @@ function popup(txt,x,y,col='#fff',s=1){pops.push({txt,x,y,col,s,t:0})}
 // ------------------------------------------------------------ viagem
 const PX=1.15,PY=0.55;
 function startFase(n){TT=null;pulse=null;salvo=[];D=null;shieldT=0;cap=null;initAudio();sfx.sting();hits=0;fase=n;S=stats(Math.min(freed,n-1));hp=S.hp;en=S.en;shotsF=0;shotsH=0;wch.fill(1);wlock.fill(0);leg=0;legT=0;legLen=Math.min(42,26+n*0.7);objs=[];B=null;
-  p.x=p.y=p.vx=p.vy=0;p.tx=p.ty=0;p.inv=1;rng=seeded(n*1013+7);patT=2.4;tshots=[];
+  p.x=p.y=p.vx=p.vy=0;p.tx=p.ty=0;jv.x=jv.y=0;p.inv=1;rng=seeded(n*1013+7);patT=2.4;tshots=[];
   faseMons=ROUTE[n].slice();
   TUT=null;setState('travel');if(n===1&&!store.get('pe_tut',0))tutStart();setUI();msg=TUT?null:{t:4,txt:n===1&&freed===0?'ARRASTE O DEDO PARA PILOTAR':'RUMO A '+PNAMES[n-1]+': '+specialsOf(n).map(k=>SPECIAL_NAMES[k]).join(' E '),col:'#ffe03c'}}
 function interval(){return Math.max(1.5,2.8-fase*0.05)}
@@ -1156,16 +1156,21 @@ function updateTravel(dt){const sp=tspeed();movePlayer(dt);updateCapture(dt);if(
   if(state==='travel'&&!D&&legT>legLen&&!objs.some(o=>o.kind!=='crystal'&&o.kind!=='ring'&&o.z>ZS)){objs=[];tshots=[];startDuel(leg===2)}}
 // controle: arrastar move a nave na mesma medida do dedo (teclado: setas)
 // direcional: dedo no círculo = velocidade na direção apontada; fora dele, na metade esquerda, arrasto como antes
-let drag=null,stickK='';
-function syncStick(){const j=drag&&drag.joy?drag:null,el=$('stick'),k=j?j.jx.toFixed(2)+','+j.jy.toFixed(2):'';if(k===stickK)return;stickK=k;el.classList.toggle('on',!!j);el.lastElementChild.style.transform=j?`translate(${j.jx*80}%,${j.jy*80}%)`:''}
-function stickMove(d,x,y){const b=$('stick').getBoundingClientRect(),R=b.width*0.36;let jx=(x-b.left-b.width/2)/R,jy=(y-b.top-b.height/2)/R;const m=Math.hypot(jx,jy);if(m>1){jx/=m;jy/=m}d.jx=jx;d.jy=jy}
+let drag=null,stickK='';const jv={x:0,y:0};
+function syncStick(){const j=drag&&drag.joy?drag:null,el=$('stick'),k=j?j.jx.toFixed(2)+','+j.jy.toFixed(2):'';if(k===stickK)return;stickK=k;el.classList.toggle('on',!!j);el.lastElementChild.style.transform=j?`translate(${j.jx*82}%,${j.jy*82}%)`:''}
+function stickMove(d,x,y){const b=$('stick').getBoundingClientRect(),R=b.width*0.42;let jx=(x-b.left-b.width/2)/R,jy=(y-b.top-b.height/2)/R;const m=Math.hypot(jx,jy);if(m>1){jx/=m;jy/=m}d.jx=jx;d.jy=jy}
 function inStick(x,y){const b=$('stick').getBoundingClientRect();return b.width>0&&Math.hypot(x-b.left-b.width/2,y-b.top-b.height/2)<b.width*0.62}
 function movePlayer(dt){let ix=0,iy=0;syncStick();
   if(keys.arrowleft||keys.a)ix=-1;if(keys.arrowright||keys.d)ix=1;if(keys.arrowup||keys.w)iy=-1;if(keys.arrowdown||keys.s)iy=1;
   const ox=p.x,oy=p.y;
   if(ix||iy){p.tx+=ix*1.1*SH().spd*dt;p.ty+=iy*0.8*SH().spd*dt}
-  if(drag&&drag.joy){const m=Math.hypot(drag.jx,drag.jy),g=m<0.12?0:0.3*Math.pow((m-0.12)/0.88,1.2)/m;p.tx=p.x+drag.jx*g;p.ty=p.y+drag.jy*g}
-  else if(drag&&(drag.dx||drag.dy)){p.tx+=drag.dx;p.ty+=drag.dy;drag.dx=drag.dy=0}
+  // direcional com peso: pouco dedo = ajuste fino; acelera aos poucos e freia macio, sem passar do ponto
+  {const j=drag&&drag.joy?drag:null;let gx=0,gy=0;if(j){const m=Math.hypot(j.jx,j.jy);if(m>0.14){const g=(0.44+0.43*SH().spd)*Math.pow((m-0.14)/0.86,1.7)/m;gx=j.jx*g;gy=j.jy*g*0.65}}
+    if(drag&&!j||ix||iy)jv.x=jv.y=0;
+    else if(j||Math.abs(jv.x)+Math.abs(jv.y)>0.01){const go=(v,g)=>v+(g-v)*(1-Math.exp(-dt*(Math.abs(g)<Math.abs(v)||g*v<0?11:5)));jv.x=go(jv.x,gx);jv.y=go(jv.y,gy);
+      p.x=clamp(p.x+jv.x*dt,-PX,PX);p.y=clamp(p.y+jv.y*dt,-PY,PY);if(Math.abs(p.x)>=PX)jv.x=0;if(Math.abs(p.y)>=PY)jv.y=0;p.tx=p.x;p.ty=p.y}
+    else jv.x=jv.y=0}
+  if(drag&&(drag.dx||drag.dy)){p.tx+=drag.dx;p.ty+=drag.dy;drag.dx=drag.dy=0}
   p.tx=clamp(p.tx,-PX,PX);p.ty=clamp(p.ty,-PY,PY);
   {const ddx=p.tx-p.x,ddy=p.ty-p.y;const k=Math.min(1,dt*5);let mx=ddx*k,my=ddy*k;const lim=1.3*SH().spd*dt;const m=Math.hypot(mx,my);if(m>lim){mx*=lim/m;my*=lim/m}p.x+=mx;p.y+=my}
 
@@ -1749,7 +1754,7 @@ stage.addEventListener('pointerdown',e=>{initAudio();if(e.target.closest('button
   if(state==='arrive'&&stateT>3)arriveDone()});
 stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();if(state==='turret'&&TT&&drag&&e.pointerId===drag.id){TT.ax+=(e.clientX-drag.lx)/r.width*W*1.25;TT.ay+=(e.clientY-drag.ly)/r.height*H*1.25;drag.lx=e.clientX;drag.ly=e.clientY;return}if(aimTouch&&e.pointerId===aimTouch.id){aimTouch.x=(e.clientX-r.left)/r.width*W;aimTouch.y=(e.clientY-r.top)/r.height*H;return}if(!drag||e.pointerId!==drag.id)return;if(drag.joy){stickMove(drag,e.clientX,e.clientY);return}
   drag.dx+=(e.clientX-drag.lx)/r.width*1.5*Math.min(1.15,SH().spd+0.1);drag.dy+=(e.clientY-drag.ly)/r.height*0.9*Math.min(1.15,SH().spd+0.1);drag.lx=e.clientX;drag.ly=e.clientY});
-const endDrag=e=>{if(drag&&e.pointerId===drag.id){if(drag.joy){p.tx=p.x+(p.tx-p.x)*0.3;p.ty=p.y+(p.ty-p.y)*0.3}drag=null}if(aimTouch&&e.pointerId===aimTouch.id)aimTouch=null};stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
+const endDrag=e=>{if(drag&&e.pointerId===drag.id){drag=null}if(aimTouch&&e.pointerId===aimTouch.id)aimTouch=null};stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
 for(const[id,fn]of[['bSup',useSuper],['bShield',useShield]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();fn()});
 $('tSkip').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sfx.click();tutEnd()});
 fireB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();tfire=true;fireB.classList.add('on');try{fireB.setPointerCapture(e.pointerId)}catch(_){}});

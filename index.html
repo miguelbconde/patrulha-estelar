@@ -1028,7 +1028,7 @@ function spawnPattern(force){const fl=themeOf(fase).kind==='floor';const z=9;con
   if(k==='rings'){let x=rnd(-0.7,0.7),y=rnd(-0.3,0.3);for(let i=0;i<3;i++){objs.push({kind:'ring',x,y,z:z+i*1.1,r:0.3,t:0});x=clamp(x+rnd(-0.35,0.35),-1,1);y=clamp(y+rnd(-0.2,0.2),-0.4,0.4)}return}
   if(k==='hole'){const side=rng()<0.5?-1:1;msg={t:2,txt:'CUIDADO: BURACO NEGRO À FRENTE',col:'#c080ff'};objs.push({kind:'hole',x:side*0.75,y:rnd(-0.25,0.25),z:10,r:0.24,sz:1.0,t:0});for(let j=0;j<5;j++)addCrystal(-side*0.6,-0.4+j*0.2,10-j*0.3);return}
   if(k==='comet'){const dir=rng()<0.5?-1:1;objs.push({kind:'ast',comet:true,x:-dir*1.5,y:rnd(-0.45,0.45),z:7,r:0.22,sz:0.6,spr:pick(ASTS),rot:0,vr:4,dx:dir*0.55,dy:0});return}
-  if(k==='turrets'){const n=easy?2:3;for(let i=0;i<n;i++)objs.push({kind:'turret',x:-0.9+i*0.9/(n>2?1:0.5)*(n>2?1:1)+rnd(-0.1,0.1),y:FLOORY+0.12,z:z+i*0.6,hp:2,fire:rnd(0.3,1),r:0.2,sz:0.4,flash:0,shots:0});return}}
+  if(k==='turrets'){const n=easy?2:3;for(let i=0;i<n;i++)objs.push({kind:'turret',x:-0.9+i*0.9/(n>2?1:0.5)*(n>2?1:1)+rnd(-0.1,0.1),y:FLOORY+0.12,z:z+i*0.6,hp:2,fire:rnd(0.3,1),r:0.27,sz:0.5,flash:0,shots:0});return}}
 function enemyShot(o,spd,lead=0.7){const vz=-(spd||2.8+fase*0.03);const tt=(o.z-ZS)/-vz;const tx=clamp(p.x+(p.vx||0)*tt*lead,-PX,PX),ty=clamp(p.y+(p.vy||0)*tt*lead,-PY,PY);objs.push({kind:'eshot',x:o.x,y:o.y,z:o.z-0.05,vx:(tx-o.x)/tt,vy:(ty-o.y)/tt,vz,r:0.07,t:0});sfx.enemy()}
 const SHIPKINDS=['fighter','bomber','cruiser'];const shipsAlive=()=>objs.filter(o=>SHIPKINDS.includes(o.kind)&&!o.dead).length;
 function boomAt(o,cols,n,pts){const[sx,sy,k]=proj(o.x,o.y,o.z);const sz=Math.max(4,(o.sz||0.4)*k*0.5);burst(sx,sy,n,cols,90+sz*3,0.8,3);
@@ -1086,7 +1086,7 @@ function tutUpdate(dt){const T=TUT;T.t+=dt;legT=Math.max(0,legT-dt);patT=Math.ma
     if((shotsH-T.h0>=3&&T.ft>0.8)||T.ft>4){sfx.pickup();tutSet('ok2')}}
   else if(T.step==='ok2'){if(T.t>1.5)tutEnd()}}
 function findLock(){let best=null,bv=9;for(const o of objs){if(o.dead||!SHOOTABLE.includes(o.kind)||o.z<ZS+0.4||o.z>7.5)continue;
-    const dx=Math.abs(o.x-p.x),dy=Math.abs(o.y-p.y);const bo=o.kind==='boss';if(bo?(dx>1.8||dy>1.6):(dx>0.6||dy>(o.kind==='turret'?0.85:0.5)))continue;const v=bo?1.2:dx+dy*0.7+o.z*0.06;if(v<bv){bv=v;best=o}}return best}
+    const dx=Math.abs(o.x-p.x),dy=Math.abs(o.y-p.y);const bo=o.kind==='boss';const tu=o.kind==='turret';/* tanque: fica no chão, bem abaixo da nave; a mira desce até ele de qualquer altura */if(bo?(dx>1.8||dy>1.6):tu?dx>0.75:(dx>0.6||dy>0.5))continue;const v=bo?1.2:dx+(tu?0.15:dy*0.7)+o.z*0.06;if(v<bv){bv=v;best=o}}return best}
 function pickAt(sx,sy){let best=null,bd=30;for(const o of objs){if(o.dead||!SHOOTABLE.includes(o.kind)||o.z<ZS+0.3)continue;const[x,y,k]=proj(o.x,o.y,o.z);const d=Math.hypot(x-sx,y-sy)-(o.sz||0.3)*k*0.35;if(d<bd){bd=d;best=o}}return best}
 function shootAt(tgt,wx,wy){if(wlock[tw]){if(hotT<=0){hotT=0.45;sfx.resist()}return}wch[tw]-=0.04;widle[tw]=0;if(wch[tw]<=0.001){wch[tw]=0;wlock[tw]=1;try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}msg={t:2,txt:S.weap.some(i=>i!==tw&&!wlock[i])?'ARMA QUENTE! TROQUE!':'ARMA QUENTE! ESPERE ESFRIAR!',col:'#ff6040'};sfx.resist()}muzzle=0.07;for(const[mx,my]of shipMuzzles()){const sx0=p.x+mx/(F/ZS),sy0=p.y+my/(F/ZS);let vx=0,vy=0;
     if(!tgt&&wx!==undefined){const t=(4-ZS)/11;vx=(wx-sx0)/t;vy=(wy-sy0)/t}shotsF++;tshots.push({x:sx0,y:sy0,z:ZS+0.05,w:tw,t:0,tgt,vx,vy,tr:[[sx0,sy0,ZS]]})}sfx.blaster(tw)}

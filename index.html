@@ -170,6 +170,11 @@ button:disabled{opacity:.32;filter:saturate(.2)}
 .kb button:active{background:rgba(255,79,216,.5)}
 .panel.pn{width:min(620px,94vw);gap:clamp(6px,1.8vh,12px)}.panel.pn .mb{height:clamp(44px,12vh,54px)}
 .mb.nom{width:auto;padding:0 14px;height:40px;font-size:16px}.head .nom{margin-left:10px}.head .nom+.x{margin-left:auto}.mb.ouro{border-color:#ffd84a;color:#ffd84a}
+.caras{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.6vw,14px)}.caras button{padding:8px 4px 0;border-radius:14px;border:3px solid rgba(255,255,255,.18);background:radial-gradient(circle at 50% 35%,var(--cc),var(--fd) 75%);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;transition:transform .12s;touch-action:manipulation}
+.caras img{width:100%;max-width:174px;display:block;image-rendering:pixelated}.caras button:active{transform:scale(.96)}.caras button.on{border-color:#ffe03c;box-shadow:0 0 22px rgba(255,224,60,.5);transform:translateY(-3px)}
+.cara{display:inline-flex;align-items:flex-end;justify-content:center;width:1.5em;height:1.5em;border-radius:.3em;overflow:hidden;flex-shrink:0;vertical-align:middle}.cara img{width:100%!important;height:auto!important;image-rendering:pixelated;display:block}
+.cara.gr{width:clamp(58px,20vh,92px);height:clamp(58px,20vh,92px);border-radius:8px;box-shadow:0 0 0 3px #6a3c08,0 0 0 5px #fff0b0}.quem{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,26px);margin:clamp(6px,2vh,12px) 0 clamp(5px,1.6vh,10px)}.placa .quem h2{margin:0}
+.hsr .cara{width:1.3em;height:1.25em}
 /* placa de agradecimento */
 #ov.fim{background:rgba(4,3,12,.28);-webkit-backdrop-filter:none;backdrop-filter:none}
 .placa{position:relative;width:min(560px,86vw);padding:clamp(14px,4.4vh,26px) clamp(24px,5vw,44px) clamp(12px,3.6vh,20px);text-align:center;color:#432400;border-radius:6px;background:linear-gradient(135deg,#fff3b8 0,#f0c040 22%,#d89a28 48%,#ffe48a 62%,#c8881c 100%);
@@ -182,7 +187,7 @@ button:disabled{opacity:.32;filter:saturate(.2)}
 .placa .insg{display:flex;justify-content:center;gap:3px;margin:clamp(5px,1.8vh,10px) 0}.placa .insg img{height:clamp(20px,7vh,32px);image-rendering:pixelated}
 .placa .pe{display:flex;justify-content:space-between;border-top:2px solid rgba(74,40,4,.35);padding-top:clamp(4px,1.4vh,8px);font:400 clamp(18px,5.6vh,25px)/1 var(--fp)}
 .pbox{display:flex;flex-direction:column;align-items:center;gap:clamp(18px,5vh,26px)}.pbox .mb{width:auto;padding:0 34px;height:clamp(44px,12vh,54px)}
-.hst{display:flex;flex-direction:column;gap:2px;font-family:var(--fp)}.hsr{display:grid;grid-template-columns:2em 5em 1fr auto;gap:8px;padding:2px 8px;border-radius:6px;color:#c8c0e8;font-size:clamp(17px,5vh,22px);line-height:1.1}
+.hst{display:flex;flex-direction:column;gap:2px;font-family:var(--fp)}.hsr{display:grid;align-items:center;grid-template-columns:1em 1.6em 5em 1fr auto;gap:8px;padding:2px 8px;border-radius:6px;color:#c8c0e8;font-size:clamp(17px,5vh,22px);line-height:1.1}
 .hsr b{color:#fff;font-weight:400;letter-spacing:.06em}.hsr em{font-style:normal;color:#ffd84a}.hsr.me{background:rgba(255,79,216,.25);animation:pbBlink 1s infinite}
 .mb{width:100%;height:clamp(48px,13.5vh,62px);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(17px,5.4vh,24px);font-weight:600;letter-spacing:.03em;
   background:var(--glass2);border:1px solid var(--line);transition:background .15s,transform .1s}
@@ -2072,7 +2077,7 @@ function showMainMenu(){prevOv='main';ov.classList.add('low');
   <div class="row"><button class="mb" id="mAlb">${img(MON[25].spr.n)}${tt('Mural','Foes')}${albNew.length?`<b class="nw">${albNew.length}</b>`:''}</button><button class="mb" id="mBoard">${img(INSIG[Math.max(0,Math.min(14,freed-1))])}${tt('Insígnias','Insignias')}${insNew?'<b class="nw">!</b>':''}</button></div>
   <div class="row"><button class="mb" id="mHelp">${SV.help}${tt('Como jogar','How to play')}</button><button class="mb" id="mExit">${SV.exit}${tt('Sair','Exit')}</button></div><div class="row bot">${freed>0?`<button class="mb warn sm" id="mReset">${SV.reset}${tt('Recomeçar do zero','Start over')}</button>`:''}<div class="lang"><button data-l="en" class="${LANG==='en'?'on':''}">English</button><button data-l="pt" class="${LANG==='pt'?'on':''}">Português</button></div></div></div>`);
   ov.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);sfx.pickup&&sfx.pickup();showMainMenu();setUI()});
-  $('mGo').onclick=()=>NOME?goMap():pedeNome(goMap);$('mHelp').onclick=showHelp;$('mAlb').onclick=showAlbum;$('mBoard').onclick=showBoard;$('mExit').onclick=exitGame;if($('mReset'))$('mReset').onclick=()=>{if(ov.dataset.c==='1'){novaPartida();freed=0;score=0;disc={};lives=3;supers=0;gauge=0;saveProg();RUNSEED=1+Math.floor(Math.random()*1e6);store.set('pe_seed',RUNSEED);buildRoute();medals={};store.set('pe_med',{});store.set('pe3_freed',0);store.set('pe3_score',0);store.set('pe5_disc',{});ov.dataset.c='';goMap()}else{ov.dataset.c='1';$('mReset').innerHTML=SV.reset+tt('Toque de novo para confirmar','Tap again to confirm')}}}
+  $('mGo').onclick=()=>comPiloto(goMap);$('mHelp').onclick=showHelp;$('mAlb').onclick=showAlbum;$('mBoard').onclick=showBoard;$('mExit').onclick=exitGame;if($('mReset'))$('mReset').onclick=()=>{if(ov.dataset.c==='1'){novaPartida();freed=0;score=0;disc={};lives=3;supers=0;gauge=0;saveProg();RUNSEED=1+Math.floor(Math.random()*1e6);store.set('pe_seed',RUNSEED);buildRoute();medals={};store.set('pe_med',{});store.set('pe3_freed',0);store.set('pe3_score',0);store.set('pe5_disc',{});ov.dataset.c='';goMap()}else{ov.dataset.c='1';$('mReset').innerHTML=SV.reset+tt('Toque de novo para confirmar','Tap again to confirm')}}}
 const nome=t=>L(t).toLowerCase().replace(/(^|[\s-])(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/ (De|Da|Do|Das|Dos|Of|The) /g,m=>m.toLowerCase());
 const fmt=n=>Math.floor(n).toLocaleString(LANG==='pt'?'pt-BR':'en-US');
 const HELP_PT=[['Voar e atirar','Arraste o dedo na metade esquerda para pilotar; mantenha-o parado para continuar na mesma direção. Segure o botão de tiro, que mira sozinho, ou toque num alvo. Quando a arma esquentar, troque.'],
@@ -2098,8 +2103,8 @@ function backFromSub(){if(prevOv==='pause')showPause();else if(state==='map')hid
 function showBoard(){ov.classList.remove('low');insNew=0;store.set('pe_insnew',0);let cols='';
   for(let sy=0;sy<NSYS;sy++){let c=`<div class="icol"><div class="ish">${L(SYSTEMS[sy].name).replace(/SISTEMA | ?SYSTEM ?/g,'').trim()}</div>`;
     for(let k=0;k<PPS;k++){const n=sy*PPS+k+1,has=n<=freed;c+=`<div class="icell${has?'':' no'}">${img(has?INSIG[n-1]:INSIG_G[n-1])}<span>${has?nome(PNAMES[n-1]):'???'}${has&&medals[n]?' <i>★</i>':''}</span></div>`}cols+=c+'</div>'}
-  showOv(`<div class="panel wide glass"><div class="head"><h2>${tt('Condecorações','Decorations')}</h2><button class="mb sm nom" id="bNome">${NOME||tt('Seu nome','Your name')}</button>${store.get('pe_placa',null)||freed>=NP?`<button class="mb sm nom ouro" id="bFim">${tt('Rever o final','Replay ending')}</button>`:''}<button class="x" id="bBack">${SV.close}</button></div><p>${tt(`${Math.min(NP,freed)} de ${NP} insígnias. Cada planeta libertado dá a sua. ★ = medalha de pontaria.`,`${Math.min(NP,freed)} of ${NP} insignias. Each liberated planet awards its own. ★ = accuracy medal.`)}</p><div class="iboard">${cols}</div></div>`);
-  $('bBack').onclick=backFromSub;$('bNome').onclick=()=>pedeNome(showBoard);if($('bFim'))$('bFim').onclick=()=>NOME?startFinale(true):pedeNome(()=>startFinale(true));setUI()}
+  showOv(`<div class="panel wide glass"><div class="head"><h2>${tt('Condecorações','Decorations')}</h2><button class="mb sm nom" id="bNome">${carinha(ROSTO)}${NOME||tt('Seu nome','Your name')}</button>${store.get('pe_placa',null)||freed>=NP?`<button class="mb sm nom ouro" id="bFim">${tt('Rever o final','Replay ending')}</button>`:''}<button class="x" id="bBack">${SV.close}</button></div><p>${tt(`${Math.min(NP,freed)} de ${NP} insígnias. Cada planeta libertado dá a sua. ★ = medalha de pontaria.`,`${Math.min(NP,freed)} of ${NP} insignias. Each liberated planet awards its own. ★ = accuracy medal.`)}</p><div class="iboard">${cols}</div></div>`);
+  $('bBack').onclick=backFromSub;$('bNome').onclick=()=>pedeNome(showBoard);if($('bFim'))$('bFim').onclick=()=>comPiloto(()=>startFinale(true));setUI()}
 function goHome(){hideOv();tfire=false;aimTouch=null;drag=null;prevOv='main';setState('title');setUI();showMainMenu()}
 function exitGame(){hideOv();setState('bye');setUI();try{stopMusic(0.3)}catch(e){}try{window.close()}catch(e){}
   setTimeout(()=>{if(state!=='bye')return;ov.classList.remove('low');showOv(`<div class="panel glass"><h2>${tt('Até a próxima, piloto!','See you, pilot!')}</h2><p>${tt('Já pode fechar o app. O progresso fica salvo.','You can close the app now. Your progress is saved.')}</p><button class="mb" id="byeBack">${SV.home}${tt('Voltar ao jogo','Back to the game')}</button></div>`);$('byeBack').onclick=goHome},250)}
@@ -2108,21 +2113,73 @@ function showPause(){prevOv='pause';ov.classList.remove('low');showOv(`<div clas
   <div class="row"><button class="mb" id="pHelp">${SV.help}${tt('Ajuda','Help')}</button><button class="mb" id="pMap">${SV.map}${tt('Mapa','Map')}</button><button class="mb" id="pHome">${SV.home}${tt('Início','Home')}</button></div></div>`);
   $('pRes').onclick=resumeGame;$('pHelp').onclick=showHelp;$('pMap').onclick=()=>{prevOv='main';goMap()};$('pHome').onclick=goHome}
 function resumeGame(){hideOv();prevOv='main';state=prevState;setUI()}
+// ---- os quatro pilotos: rosto escolhido pelo jogador (telas de nome, recordes, insígnias e placa)
+const PIL=[
+ {pele:'#8a5230',som:'#643620',luz:'#a96c42',cab:'#1e1418',cab2:'#3a2a30',iris:'#3a1c10',boca:'#7a3428',casco:'#e03a48',casco2:'#f4f0f4',vis:'#ffb838',fundo:'#5c2450',traje:'#c02c40',h:1},
+ {pele:'#f8d0b4',som:'#dca088',luz:'#ffe6d2',cab:'#c8481c',cab2:'#f07c30',iris:'#2c8c58',boca:'#c84848',casco:'#28a088',casco2:'#f0e8c8',vis:'#a8f0ff',fundo:'#1c4c5c',traje:'#208070',sardas:1},
+ {pele:'#c48a5c',som:'#9a6440',luz:'#dca878',cab:'#2a1a16',cab2:'#4c3228',iris:'#4a2814',boca:'#94483c',casco:'#3868d8',casco2:'#ffd040',vis:'#8ce0ff',fundo:'#2c2c70',traje:'#2c50b0',h:1,barba:1},
+ {pele:'#fcdcc4',som:'#e4ac94',luz:'#fff0e2',cab:'#e0a830',cab2:'#ffdc70',iris:'#3078d0',boca:'#d8505c',casco:'#8a50d0',casco2:'#f4f0ff',vis:'#ff9cd8',fundo:'#482468',traje:'#6c3cb0'}];
+function retrato(i,pisca){const Q=PIL[i],X='!';return paint(56,58,A=>{
+  // traje e gola
+  A.poly([[3,58],[8,49],[19,45],[37,45],[48,49],[53,58]],Q.traje);A.poly([[17,58],[20,46],[36,46],[39,58]],shadeC(Q.traje,-0.25));A.ell(28,48,12,4.5,'#d8dcec');A.ell(28,47,9,3,X+'#3c4060');A.rect(9,53,6,2,X+Q.casco2);A.rect(41,53,6,2,X+Q.casco2);
+  // cabelo que sobra por baixo do capacete
+  if(i===1){for(const s of[-1,1]){const x=28+s*17;A.ell(x,41,5,9,Q.cab);A.ell(x-s,45,4,7,Q.cab);A.line(x,36,x+s,48,X+Q.cab2);A.line(x-s*2,38,x-s,49,X+Q.cab2)}}
+  if(i===3){A.poly([[8,34],[15,34],[16,50],[10,54],[6,47]],Q.cab);A.line(10,37,11,51,X+Q.cab2);A.line(13,37,13,50,X+Q.cab2);A.poly([[48,34],[41,34],[40,50],[46,54],[50,47]],Q.cab);A.line(46,37,45,51,X+Q.cab2);A.line(43,37,43,50,X+Q.cab2)}
+  A.rect(23,40,10,8,X+Q.som);
+  // capacete
+  A.ell(28,23,22,21,Q.casco);A.rect(7,23,42,12,Q.casco);A.ell(14,34,8,8,Q.casco);A.ell(42,34,8,8,Q.casco);
+  for(let y=5;y<34;y++)for(let x=6;x<20;x++){const d=Math.hypot(x-18,y-14);if(d<9&&x+y<30&&d>6.4)A.px(x,y,X+shadeC(Q.casco,0.45))}
+  if(i===0){A.rect(25,2,6,14,X+Q.casco2);A.rect(22,3,1,13,X+Q.casco2);A.rect(33,3,1,13,X+Q.casco2)}
+  if(i===1){for(const s of[-1,1])A.poly([[28+s*20,16],[28+s*27,6],[28+s*25,24],[28+s*21,27]],Q.casco2)}
+  if(i===2){A.poly([[28,1],[30,6],[35,6],[31,9],[33,14],[28,11],[23,14],[25,9],[21,6],[26,6]],X+Q.casco2)}
+  if(i===3){for(const s of[-1,1]){A.poly([[28+s*3,3],[28+s*9,4],[28+s*17,13],[28+s*20,24],[28+s*17,24],[28+s*13,14]],X+Q.casco2)}}
+  // fones
+  for(const s of[-1,1]){const x=28+s*21.5;A.ell(x,31,4.5,6,'#c8cce0');A.ell(x,31,2.5,3.6,X+'#585e80');A.ell(x,31,1.2,1.8,X+Q.vis)}
+  // abertura, rosto
+  A.ell(28,30,16.5,16,X+shadeC(Q.casco,-0.55));A.ell(28,30.5,14.5,14.5,X+Q.pele);
+  for(let y=16;y<46;y++)for(let x=13;x<44;x++){const a=(x+.5-28)/14.5,b=(y+.5-30.5)/14.5,r=a*a+b*b;if(r<=1){if(a>0.62||r>0.8&&b>0.25)A.px(x,y,X+Q.som);else if(a>-0.72&&a<-0.4&&b>-0.05&&b<0.3)A.px(x,y,X+Q.luz)}}
+  // cabelo na testa
+  const den=(x,y)=>Math.hypot((x+.5-28)/14.5,(y+.5-30.5)/14.5)<=1,mecha=(f,c)=>{for(let y=15;y<34;y++)for(let x=12;x<45;x++)if(den(x,y)&&f(x,y))A.px(x,y,X+c)};
+  if(i===0){mecha((x,y)=>y<20.5+Math.sin(x*1.9)*0.9,Q.cab);mecha((x,y)=>y<19&&(x*3+y*5)%7===0,Q.cab2)}
+  if(i===1){mecha((x,y)=>y<18+Math.abs(x-21)*0.42+(x%3===0?1:0),Q.cab);mecha((x,y)=>y<17+Math.abs(x-21)*0.42&&(x+y)%4===0,Q.cab2);mecha((x,y)=>(x<16||x>39)&&y<34,Q.cab)}
+  if(i===2){mecha((x,y)=>y<20+Math.sin(x*0.5)*1.6+(x>30?1.5:0),Q.cab);mecha((x,y)=>y<18&&(x*2+y)%6===0,Q.cab2)}
+  if(i===3){mecha((x,y)=>y<18+Math.abs(x-35)*0.38,Q.cab);mecha((x,y)=>y<17.5+Math.abs(x-35)*0.38&&(x-y+40)%4<1.5,Q.cab2);mecha((x,y)=>(x<15.5||x>40)&&y<33,Q.cab)}
+  if(Q.barba){mecha((x,y)=>false,Q.cab);for(let y=33;y<46;y++)for(let x=13;x<44;x++){const a=Math.abs(x+.5-28);if(den(x,y)&&(a>10.2-(y-33)*0.45&&y>33||y>40.5||y>36&&y<38.4&&a<5.4)&&!(y>=38.4&&y<=40.5&&a<4.2))A.px(x,y,X+((x+y)%5===0?Q.cab2:Q.cab))}}
+  // olhos, sobrancelhas, nariz, boca
+  const fem=!Q.h;for(const s of[-1,1]){const x=28+s*6.5,L=Math.round(x-3);if(pisca){A.rect(L,29,6,1,X+'#20121a');if(fem)A.px(s<0?L-1:L+6,28,X+'#20121a')}
+    else{A.rect(L,27,6,4,X+'#ffffff');A.rect(L+1,31,4,1,X+Q.som);A.rect(L+(s<0?2:1),27,3,4,X+Q.iris);A.rect(L+(s<0?3:2),28,1,2,X+'#100810');A.px(L+(s<0?2:1),27,X+'#ffffff');A.rect(L,26,6,1,X+'#20121a');if(fem){A.px(s<0?L-1:L+6,25,X+'#20121a');A.px(s<0?L-1:L+6,26,X+'#20121a')}}
+    A.line(L+(s<0?0:1),fem?23:23.6,L+(s<0?4:5),fem?22.6:23.6,X+(i===3?'#b07c20':i===1?'#a03c18':Q.cab));if(!fem)A.line(L+(s<0?0:1),22.6,L+(s<0?4:5),22.6,X+Q.cab)}
+  A.px(28,32,X+Q.som);A.px(28,33,X+Q.som);A.rect(27,34,3,1,X+Q.som);
+  if(fem){A.rect(25,38,7,1,X+Q.boca);A.rect(26,39,5,1,X+shadeC(Q.boca,0.25));A.px(24,37,X+Q.boca);A.px(32,37,X+Q.boca);A.ell(18.5,34.5,2,1.2,X+'#f8a090');A.ell(37.5,34.5,2,1.2,X+'#f8a090')}
+  else if(Q.barba){A.rect(25,39,7,1,X+'#fff4ec');A.rect(25,40,7,1,X+Q.boca)}else{A.rect(24,38,9,1,X+'#50201c');A.rect(25,39,7,1,X+'#fff4ec');A.rect(26,40,5,1,X+Q.boca);A.px(23,37,X+Q.som);A.px(33,37,X+Q.som)}
+  if(Q.sardas)for(const[x,y]of[[18,32],[20,33],[22,32],[34,32],[36,33],[38,32],[21,34],[35,34]])A.px(x,y,X+'#d8885c');
+  // visor levantado
+  for(let x=9;x<48;x++){const u=(x-28)/20,y0=9.5+u*u*9,hh=5.5*(1-u*u*0.55);for(let y=Math.round(y0);y<y0+hh;y++){const k=y-Math.round(y0);A.px(x,y,X+(k===0?'#ffffff':(x>15&&x<21)||(x===23)?shadeC(Q.vis,0.55):k>hh-1.6?shadeC(Q.vis,-0.45):Q.vis))}}
+  // microfone
+  if(i===0||i===3){A.line(45,36,41,42,X+'#c8cce0');A.line(41,42,36,43,X+'#c8cce0');A.ell(35,42.5,1.8,1.4,X+'#30344c')}})}
+const ROSTOS=[];const rosto=(i,p)=>{const k=i*2+(p?1:0);return ROSTOS[k]||(ROSTOS[k]=retrato(i,p))};
+let ROSTO=store.get('pe_rosto',null);const carinha=(i,c='')=>i===null||i===undefined?'':`<span class="cara ${c}" style="background:${PIL[i].fundo}">${img(rosto(i))}</span>`;
+function pedeRosto(then){ov.classList.remove('low','fim');
+  showOv(`<div class="panel glass pn"><h2>${tt('Escolha seu piloto','Choose your pilot')}</h2><div class="caras">${PIL.map((q,i)=>`<button data-i="${i}" class="${i===ROSTO?'on':''}" style="--fd:${q.fundo};--cc:${q.casco}" aria-label="${tt('Piloto','Pilot')} ${i+1}">${img(rosto(i))}</button>`).join('')}</div></div>`);
+  const bs=[...ov.querySelectorAll('.caras button')],pisca=setInterval(()=>{if(!bs[0].isConnected){clearInterval(pisca);return}const i=Math.floor(Math.random()*4),im=bs[i].firstChild;im.src=rosto(i,1).toDataURL();setTimeout(()=>{im.src=rosto(i).toDataURL()},140)},900);
+  let foi=false;bs.forEach((b,i)=>b.onclick=()=>{if(foi)return;foi=true;ROSTO=i;store.set('pe_rosto',i);bs.forEach(q=>q.classList.toggle('on',q===b));sfx.power();setTimeout(()=>{clearInterval(pisca);hideOv();then()},420)})}
+// só pergunta o que ainda falta
+const comPiloto=then=>!NOME?pedeNome(then):ROSTO===null?pedeRosto(then):then();
 // ---- piloto, recordes e final
 let NOME=store.get('pe_nome','');let RUN=store.get('pe_run',0);if(!RUN)novaPartida();function novaPartida(){RUN=Date.now();store.set('pe_run',RUN)}
 function pedeNome(then){ov.classList.remove('low','fim');let n=NOME;const N=6;
   showOv(`<div class="panel glass pn"><h2>${tt('Quem está pilotando?','Who is flying?')}</h2><div class="nome" id="nVis"></div><div class="kb">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<button data-c="${c}">${c}</button>`).join('')}<button data-c="<" aria-label="${tt('Apagar','Delete')}"><svg viewBox="0 0 20 20" width="24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7 4.5h10.5v11H7L2 10z"/><path d="M10 8l4 4M14 8l-4 4"/></svg></button></div><button class="mb pri" id="nOk">OK</button></div>`);
   const vis=()=>{$('nVis').innerHTML=Array.from({length:N},(_,i)=>`<i class="${i===n.length?'cur':''}">${n[i]||'&nbsp;'}</i>`).join('');$('nOk').style.opacity=n?1:0.4};vis();
   ov.querySelectorAll('.kb button').forEach(b=>b.addEventListener('pointerdown',()=>{const c=b.dataset.c;if(c==='<')n=n.slice(0,-1);else if(n.length<N)n+=c;vis()}));
-  $('nOk').onclick=()=>{if(!n)return;NOME=n;store.set('pe_nome',n);sfx.pickup();hideOv();then()}}
+  $('nOk').onclick=()=>{if(!n)return;NOME=n;store.set('pe_nome',n);sfx.pickup();hideOv();pedeRosto(then)}}
 let HS=store.get('pe_hs',[]);
 // uma partida ocupa um lugar só na tabela: se ela já está lá, fica a maior pontuação
-function salvaRecorde(sc,f,w){if(sc<=0)return-1;let e=HS.find(q=>q.r===RUN);if(e){if(sc>=e.s||w&&!e.w)Object.assign(e,{s:Math.max(sc,e.s),f:Math.max(f,e.f),n:NOME||e.n,w:w||e.w})}else{e={n:NOME||tt('PILOTO','PILOT'),s:sc,f,r:RUN,w};HS.push(e)}HS.sort((a,b)=>b.s-a.s);HS=HS.slice(0,10);store.set('pe_hs',HS);return HS.indexOf(e)}
-function hsTable(hi){let r='';const L=HS.slice(0,10);for(let i=0;i<10;i++){const e=L[i];if(i>=5&&i!==hi)continue;r+=`<div class="hsr${i===hi?' me':''}"><span>${i+1}</span><b>${e?e.n:'---'}</b><span>${e?e.w?tt('GALÁXIA SALVA','GALAXY SAVED'):tt('PLANETA ','PLANET ')+e.f:''}</span><em>${e?fmt(e.s):''}</em></div>`}return`<div class="hst">${r}</div>`}
+function salvaRecorde(sc,f,w){if(sc<=0)return-1;let e=HS.find(q=>q.r===RUN);if(e){if(sc>=e.s||w&&!e.w)Object.assign(e,{s:Math.max(sc,e.s),f:Math.max(f,e.f),n:NOME||e.n,p:ROSTO,w:w||e.w})}else{e={n:NOME||tt('PILOTO','PILOT'),p:ROSTO,s:sc,f,r:RUN,w};HS.push(e)}HS.sort((a,b)=>b.s-a.s);HS=HS.slice(0,10);store.set('pe_hs',HS);return HS.indexOf(e)}
+function hsTable(hi){let r='';const L=HS.slice(0,10);for(let i=0;i<10;i++){const e=L[i];if(i>=5&&i!==hi)continue;r+=`<div class="hsr${i===hi?' me':''}"><span>${i+1}</span><span>${e?carinha(e.p):''}</span><b>${e?e.n:'---'}</b><span>${e?e.w?tt('GALÁXIA SALVA','GALAXY SAVED'):tt('PLANETA ','PLANET ')+e.f:''}</span><em>${e?fmt(e.s):''}</em></div>`}return`<div class="hst">${r}</div>`}
 function showGameOver(){ov.classList.remove('low','fim');const sc=score,f=fase,hi=salvaRecorde(sc,f);
   const tela=()=>{showOv(`<div class="panel glass"><h2>${hi===0?tt('Novo recorde!','New high score!'):tt('Fim de jogo','Game over')}</h2><p class="big">${fmt(sc)} ${tt('pontos','points')}</p>${hsTable(hi)}
-    <button class="mb pri" id="gTry">${SV.play}${tt('Recomeçar esta fase','Retry this stage')}</button><div class="row"><button class="mb" id="gMap">${SV.map}${tt('Mapa','Map')}</button>${hi>=0?`<button class="mb" id="gNome">${tt('Trocar nome','Change name')}</button>`:''}</div></div>`);
-    const reset=()=>{lives=3;score=0;store.set('pe3_score',0);saveProg();novaPartida()};$('gTry').onclick=()=>{hideOv();reset();startFase(f)};$('gMap').onclick=()=>{reset();goMap()};if($('gNome'))$('gNome').onclick=()=>pedeNome(()=>{HS[hi].n=NOME;store.set('pe_hs',HS);tela()})};
+    <button class="mb pri" id="gTry">${SV.play}${tt('Recomeçar esta fase','Retry this stage')}</button><div class="row"><button class="mb" id="gMap">${SV.map}${tt('Mapa','Map')}</button>${hi>=0?`<button class="mb" id="gNome">${tt('Trocar piloto','Change pilot')}</button>`:''}</div></div>`);
+    const reset=()=>{lives=3;score=0;store.set('pe3_score',0);saveProg();novaPartida()};$('gTry').onclick=()=>{hideOv();reset();startFase(f)};$('gMap').onclick=()=>{reset();goMap()};if($('gNome'))$('gNome').onclick=()=>pedeNome(()=>{HS[hi].n=NOME;HS[hi].p=ROSTO;store.set('pe_hs',HS);tela()})};
   tela();if(hi===0)sfx.fanfare()}
 // ---- o final: a fenda grande traga os monstros e se fecha; a nave passa pelos 15 planetas livres, com fogos; no fim, a placa
 const FIN_T0=4.6,FIN_P=1.12,FIN_FIM=FIN_T0+NP*FIN_P+1.6;let FIN=null;
@@ -2155,8 +2212,8 @@ function drawFinale(){const t=stateT,F1=FIN;if(!F1)return;
     const pl=([i,x,y,k])=>{const q=PLANETS[i%6],w=q.width*k,h=q.height*k;ctx.drawImage(q,Math.round(x-w/2),Math.round(y-h/2),Math.round(w),Math.round(h));ctx.drawImage(INSIG[i],Math.round(x-5),Math.round(y-h/2-9),10,12)};P.filter(q=>q[2]<=101).forEach(pl);fg();drawShip(CX+Math.sin(t*0.9)*22,102+Math.sin(t*1.7)*5,52,Math.cos(t*0.9)*0.16,false);P.filter(q=>q[2]>101).forEach(pl);
     if(!F1.placa&&e>=1){text('GALÁXIA SALVA!',CX,13,Math.floor(t*4)%2?'#ffe03c':'#fff6c0',3,'center')}}
   else{fg();const sx=CX+(t>FIN_T0?Math.sin((t-FIN_T0)*1.4)*26:0),sy=t<FIN_T0?148:146+Math.sin(t*1.7)*3;drawShip(sx,sy,46,t>FIN_T0?Math.cos((t-FIN_T0)*1.4)*0.22:0,false)}}
-function mostraPlaca(){const ant=store.get('pe_placa',null),pl=FIN&&FIN.rever&&ant?ant:{n:NOME||tt('PILOTO','PILOT'),s:Math.max(score,ant?ant.s:0),d:Date.now(),v:shipIdx};if(!ant||!FIN.rever)store.set('pe_placa',pl);const hi=salvaRecorde(score,NP,1);
-  ov.classList.remove('low');ov.classList.add('fim');showOv(`<div class="pbox"><div class="placa"><u></u><u></u><u></u><u></u><h3>${tt('Com a gratidão de 15 planetas, a','With the gratitude of 15 planets, to')}</h3><h2>${pl.n}</h2>
+function mostraPlaca(){const ant=store.get('pe_placa',null),pl=FIN&&FIN.rever&&ant?ant:{n:NOME||tt('PILOTO','PILOT'),s:Math.max(score,ant?ant.s:0),d:Date.now(),v:shipIdx,p:ROSTO};if(!ant||!FIN.rever)store.set('pe_placa',pl);const hi=salvaRecorde(score,NP,1);
+  ov.classList.remove('low');ov.classList.add('fim');showOv(`<div class="pbox"><div class="placa"><u></u><u></u><u></u><u></u><h3>${tt('Com a gratidão de 15 planetas, a','With the gratitude of 15 planets, to')}</h3><div class="quem">${carinha(pl.p===undefined?ROSTO:pl.p,'gr')}<h2>${pl.n}</h2></div>
     <p>${tt('que venceu o dragão Fumanchu, fechou a fenda dos monstros e devolveu a paz à galáxia.','who defeated the Fumanchu Dragon, sealed the rift of the monsters and brought peace back to the galaxy.')}</p><div class="insg">${INSIG.map(img).join('')}</div>
     <div class="pe"><span>${fmt(pl.s)} ${tt('pontos','points')}</span><span>${new Date(pl.d).toLocaleDateString(LANG==='pt'?'pt-BR':'en-US',{day:'numeric',month:'long',year:'numeric'})}</span></div></div><button class="mb pri" id="fRec">${tt('Ver os recordes','High scores')}</button></div>`);sfx.power();
   $('fRec').onclick=()=>{ov.classList.remove('fim');showOv(`<div class="panel glass"><h2>${tt('Recordes','High scores')}</h2>${hsTable(hi)}<button class="mb pri" id="vMap">${SV.map}${tt('Voltar ao mapa','Back to map')}</button></div>`);$('vMap').onclick=()=>{FIN=null;goMap()}}}

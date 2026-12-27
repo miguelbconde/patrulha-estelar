@@ -2127,8 +2127,8 @@ const PIL=[
  {n:'negra',p:'negra2',cab:['#3c2828','#180e12'],iris:'#4a2818',casco:['#c8902c','#8c5c1c','#4c3014'],arte:['#241c24','#100c14'],a:'tigre',tr:['#4c5464','#343a4a','#1e222e'],ceu:['#281438','#6c2450','#c84844','#ff9c48'],batom:['#a03444','#6c1c30']},
  {n:'leste',h:1,p:'leste',cab:['#30303c','#101018'],iris:'#2c1c18',casco:['#444854','#282c38','#14161e'],arte:['#e8e4dc','#a8a4ac'],a:'xadrez',tr:['#343844','#22242e','#12141c'],ceu:['#102038','#204c6c','#4c8ca0','#d0d8b8'],estreito:1},
  {n:'indiana',p:'indiana',cab:['#34222a','#140c14'],iris:'#3c2010',casco:['#8c2c3c','#5c1828','#300c18'],arte:['#f0d8a0','#b08c4c'],a:'faixa2',tr:['#5a6244','#3c4430','#24291e'],ceu:['#241440','#643064','#b85868','#ffb870'],batom:['#a8384c','#701c34']},
- {n:'louro',h:1,p:'clara',cab:['#dcb058','#8c6028'],iris:'#4488cc',casco:['#e8e4dc','#b4b0b0','#747484'],arte:['#d02c34','#1c3c80'],a:'eua',tr:['#5a6244','#3c4430','#24291e'],ceu:['#1c1c48','#743060','#e05c48','#ffb450']},
- {n:'branco',h:1,p:'rosada',cab:['#38303c','#141018'],casco:['#2c2c34','#1a1a22','#0c0c12'],arte:['#e8e4e0','#9894a0'],a:'caveira',tr:['#3c4860','#283048','#181c2c'],ceu:['#181838','#4c2c5c','#b8485c','#ff9850'],oculos:1},
+ {n:'louro',h:1,p:'clara',cab:['#dcb058','#8c6028'],iris:'#4488cc',casco:['#e8e4dc','#b4b0b0','#747484'],arte:['#f08030','#1c7884'],a:'orbita',tr:['#5a6244','#3c4430','#24291e'],ceu:['#1c1c48','#743060','#e05c48','#ffb450']},
+ {n:'branco',h:1,p:'rosada',cab:['#38303c','#141018'],casco:['#2c2c34','#1a1a22','#0c0c12'],arte:['#f0c860','#58c8e0'],a:'nova',tr:['#3c4860','#283048','#181c2c'],ceu:['#181838','#4c2c5c','#b8485c','#ff9850'],oculos:1},
  {n:'branca',p:'rosada',cab:['#3c3040','#16101c'],iris:'#5c8c9c',casco:['#48546c','#2c3448','#181c2c'],arte:['#d83440','#8c1c2c'],a:'raio',tr:['#343844','#22242e','#12141c'],ceu:['#142444','#304c80','#8c6c98','#f8b0a0'],batom:['#b82c40','#7c1830']}];
 const ORDEM=[7,3,0,4,8,9,2,1,5,6];
 function retrato(i,pisca){const Q=PIL[i],K=PELES[Q.p],[C1,C2,C3]=Q.casco,[T1,T2,T3]=Q.tr,H1=Q.h,S5=6,LW=80,LH=88,big=document.createElement('canvas');big.width=LW*S5;big.height=LH*S5;const g=big.getContext('2d',{willReadFrequently:true});g.scale(S5,S5);
@@ -2154,14 +2154,17 @@ function retrato(i,pisca){const Q=PIL[i],K=PELES[Q.p],[C1,C2,C3]=Q.casco,[T1,T2,
   l('#0c0a12',CA,2.4);f(C2,CA);dentro(CA,()=>{f(C1,'M8 50 C8 26 18 4 44 3 C52 6 40 10 34 16 C26 24 23 38 24 60 L10 62 Z');f(C3,'M56 6 C68 14 74 30 66 62 L56 62 C63 44 64 22 50 4 Z');
     const A=Q.arte;
     if(Q.a==='faixa'||Q.a==='faixa2'){f(A[0],'M35 0 L45 0 L46 24 L34 24 Z');f(A[1],'M41 0 L45 0 L46 24 L42 24 Z');if(Q.a==='faixa2'){f(A[0],'M30 0 L32 0 L30 24 L28 24 Z',1)}}
-    if(Q.a==='eua'){f(A[1],'M0 0 L40 0 L36 26 L0 34 Z');for(const[x,y,k]of[[30,8,.42],[21,15,.42],[31,17.5,.36],[17,25,.36]]){g.save();g.translate(x,y);g.scale(k,k);g.translate(-40,-10.5);f('#f4f0e8','M40 2.5 L42.4 8 L48.5 8 L43.8 11.6 L45.6 17.5 L40 14 L34.4 17.5 L36.2 11.6 L31.5 8 L37.6 8 Z');g.restore()}for(const x of[41,49,57])f(A[0],`M${x} 0 L${x+4} 0 L${x+9} 34 L${x+4} 34 Z`)}
+    if(Q.a==='orbita'){// planeta com anel e uma lua: insígnia da patrulha
+      for(const[x,y]of[[21.5,15.5],[57.5,17.5]]){f(A[0],`M${x} ${y-2} h1 v5 h-1 Z M${x-2} ${y} h5 v1 h-5 Z`)}l(A[1],'M15 29 C16.4 24 18 21 19.6 18.6',1.6,1);f(A[1],'M40 3 C44.6 3 47.6 6.2 47.6 10.4 C47.6 14.6 44.6 17.8 40 17.8 C35.4 17.8 32.4 14.6 32.4 10.4 C32.4 6.2 35.4 3 40 3 Z');f('#48b4b8','M39 3.6 C41 3.6 42 4 43 4.8 C38 6 35 9 33.8 13 C31.6 8 35 3.8 39 3.6 Z');
+      l(C1,'M27.4 13.6 C32 16.6 45 12.6 52.4 5.6',3);l(A[0],'M27 13.4 C32 16.4 45 12.4 52.8 5.4',1.7);f('#48b4b8','M36 5.6 L43 5 L45 8.4 L37 11.4 Z');}
     if(Q.a==='estrela'){f(A[0],'M40 2.5 L42.4 8 L48.5 8 L43.8 11.6 L45.6 17.5 L40 14 L34.4 17.5 L36.2 11.6 L31.5 8 L37.6 8 Z');f(A[1],'M40 2.5 L42.4 8 L48.5 8 L43.8 11.6 L45.6 17.5 L40 14 Z')}
     if(Q.a==='asas'){f(A[0],'M37 13 L18 11 L22 14 L16 15 L22 17.5 L18 19.5 L37 18 Z',1);f(A[1],'M40 9 L44 13 L43 19 L40 21 L37 19 L36 13 Z')}
     if(Q.a==='chevron'){f(A[0],'M40 1 L58 18 L58 25 L40 8 L22 25 L22 18 Z');f(A[1],'M40 12 L52 23 L52 28 L40 17 L28 28 L28 23 Z')}
     if(Q.a==='tigre'){for(const d of['M10 24 L22 20 L12 28 Z','M14 14 L28 13 L16 19 Z','M23 5 L34 9 L22 9.5 Z','M37 1 L40 13 L43 1 Z'])f(A[0],d,1)}
     if(Q.a==='xadrez'){g.save();g.beginPath();g.rect(30,0,20,26);g.clip();for(let y=0;y<7;y++)for(let x=0;x<4;x++)if((x+y)%2)f(x>1?A[1]:A[0],`M${30+x*5} ${y*4-1} h5 v4 h-5 Z`);g.restore();f('#d83038','M28 0 h2 v26 h-2 Z',1)}
     if(Q.a==='raio'){f(A[0],'M50 1 L34 11 L40 12 L27 22 L46 13 L40 11.5 L58 3 Z');f(A[1],'M58 3 L40 11.5 L46 13 L27 22 L47 14.5 L43 12.5 Z')}
-    if(Q.a==='caveira'){f(A[0],'M33 9 C33 3 47 3 47 9 C47 13 45 13 44.5 17 L35.5 17 C35 13 33 13 33 9 Z');f(C3,'M35.5 8.5 h3.4 v3 h-3.4 Z M41.2 8.5 h3.4 v3 h-3.4 Z M39.4 12.5 h1.2 v1.6 h-1.2 Z M37.4 15.2 h.9 v1.8 h-.9 Z M39.6 15.2 h.9 v1.8 h-.9 Z M41.8 15.2 h.9 v1.8 h-.9 Z')}});
+    if(Q.a==='nova'){// estrela de quatro pontas dentro de uma meia-lua
+      l(A[1],'M46.5 3.4 C52 8 50 17 42 18 C35 18.6 30.4 13 32 7',1.7);f(A[0],'M40 .8 L42 7.8 L49 10 L42 12.2 L40 19 L38 12.2 L31 10 L38 7.8 Z');f('#fff4c8','M40 .8 L40 10 L31 10 L38 7.8 Z');f('#a87828','M40 19 L40 10 L49 10 L42 12.2 Z');l(A[1],'M13 27 C15 18 20 11 26 7',1.3,1)}});
   l(C1,'M17 20 C20 13 25 8 31 6',1.3);
   // rosto
   const RO=H1?'M25 26 L24.5 43 L26.5 52 L31.5 59.5 L36 63.5 L44 63.5 L48.5 59.5 L53.5 52 L55.5 43 L55 26 Z':'M26 26 L25.8 42 C26 48 29 53 33 58 C36 61.6 38 62.6 40 62.6 C42 62.6 44 61.6 47 58 C51 53 54 48 54.2 42 L54 26 Z';

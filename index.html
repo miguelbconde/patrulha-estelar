@@ -40,7 +40,7 @@ button:disabled{opacity:.32;filter:saturate(.2)}
 .ib:active{transform:scale(.92)}.ib svg{width:54%;height:54%}
 .ib.off{opacity:.45}
 /* tiro na viagem */
-#ui{--fs:clamp(88px,27vh,128px);--js:clamp(118px,38vh,176px);--jl:max(clamp(14px,4vw,40px),calc(env(safe-area-inset-left) + 6px));--jb:clamp(12px,5vh,34px)}
+#ui{--fs:clamp(88px,27vh,128px);--js:clamp(118px,38vh,176px);--jl:max(clamp(26px,5.5vw,56px),calc(env(safe-area-inset-left) + 18px));--jb:max(clamp(24px,8.5vh,46px),calc(env(safe-area-inset-bottom) + 10px))}
 #fire::before{content:'';position:absolute;inset:-6px -60px -60px -8px;border-radius:44% 0 0 0}
 /* direcional redondo e transparente */
 #stick{position:absolute;left:var(--jl);bottom:var(--jb);width:var(--js);height:var(--js);border-radius:50%;box-sizing:border-box;pointer-events:none;display:none;
@@ -2042,6 +2042,12 @@ function setUI(){bat.innerHTML='';$('stick').style.display=state==='travel'?'blo
     bat.append(mk((sel<=freed?tt('Jogar de novo ','Replay '):tt('Viajar ','Launch '))+SV.play,'pill pri',()=>{if(store.get('pe_shipok',0))startFase(sel);else showShipPick(()=>startFase(sel))}))}}
 // controle por arrasto na tela (exceto sobre os botões)
 const stage=$('stage');
+// gestos de borda do celular (voltar página, trocar de app): durante o jogo, nenhum toque é entregue ao aparelho; nos menus, só os da beirada
+const JOGANDO=()=>!ovShown&&(state==='travel'||state==='turret'||state==='dead');
+document.addEventListener('touchstart',e=>{const t=e.changedTouches[0];if(!e.cancelable||!t)return;const beira=t.clientX<28||t.clientX>innerWidth-28;if(JOGANDO()||beira&&!(e.target.closest&&e.target.closest('button')))e.preventDefault()},{capture:true,passive:false});
+document.addEventListener('touchmove',e=>{if(e.cancelable&&JOGANDO())e.preventDefault()},{capture:true,passive:false});
+// Android: o gesto de voltar pausa o jogo em vez de fechá-lo. No iPhone não se cria histórico, porque isso ligaria o gesto de voltar
+if(/Android/i.test(navigator.userAgent)){const trava=()=>{try{history.pushState({jogo:1},'')}catch(e){}};let posta=false;addEventListener('pointerup',()=>{if(!posta){posta=true;trava()}});addEventListener('popstate',()=>{if(JOGANDO()){pauseGame();trava()}else posta=false})}
 stage.addEventListener('pointerdown',e=>{initAudio();if(e.target.closest('button'))return;const r=stage.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
   if(state==='finale'){finTap();return}
   if(state==='title'&&!ovShown){if(TESTC){startTurret(TESTC);TT.test=1;return}showMainMenu();return}

@@ -4,6 +4,7 @@ Jogo de nave pixel-art 16 bits para celular (PWA), feito por Miguel com o Claude
 
 ## Onde fica cada coisa
 - Jogo inteiro em `index.html` (canvas 2D, sprites desenhados em código). Também: `sw.js` (cache), `manifest.webmanifest`, ícones, `fonts/` (OFL). Letras: Chakra Petch (`--ft`) para o que se lê ou toca nos menus; Jersey 15 (`--fp`) para títulos; dentro do jogo, só a letra de pixels do canvas.
+- Retratos dos pilotos em `pilotos.js` (gerado por `python3 dev/corta-pilotos.py` a partir de `dev/pilotos-folha.png`); é a única arte que não é desenhada em código.
 - Ferramentas de desenvolvimento em `dev/` (não entram no cache do app).
 - Site: https://patrulha-estelar-mbc.pages.dev — Cloudflare Pages, projeto `patrulha-estelar-mbc`, publica sozinho a cada push na `main`.
 - Artefato no Claude: slug `e9470617-b473-4670-acfa-d08775d3402c`, atualizado junto.

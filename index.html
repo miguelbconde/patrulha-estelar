@@ -984,13 +984,13 @@ const ROTEIRO=[['caca','armor2','cacas'],['puffs','bomber2','fence'],['bomber2',
 const rotC={};
 // ---- provas de pilotagem: o tiro não resolve; é preciso achar o caminho. Sem levar golpe: +1000
 const PROVAS=['meteors','fence','sweeper'];
-const LZ={dx:[0.5,0.72],lim:0.62,h:[0.215,0.02],t:[1.13,0.04],des:[0.42,2.5]};// portões: passo entre passagens, até onde vão, meia largura e segundos entre eles (início, quanto aperta), vaivém dos que deslizam (tamanho, ritmo)
+const LZ={dx:[0.5,0.72],lim:0.62,h:[0.215,0.02],t:[1.13,0.04],des:[[0.4,1.9],[0.27,1.55]]};// portões: passo entre passagens, até onde vão, meia largura e segundos entre eles (início, quanto aperta), vaivém dos que deslizam (tamanho, ritmo) para Falcão e Búfalo: no pico, a passagem anda a menos da metade da velocidade da nave, para dar para acompanhar
 Object.assign(SCENES,{
  meteors(){msg={t:2.6,txt:'CHUVA DE METEOROS! DESVIE',col:'#ff8a1c'};objs.push({kind:'chuva',x:0,y:0,z:5,n:Math.min(18,11+Math.floor(fase/2)),i:0,w:0.7})},
  fence(){msg={t:2.6,txt:'PORTÕES DE LASER! ACHE A PASSAGEM',col:'#ff6070'};const d=Math.min(1,(fase-1)/11),n=6+Math.round(d*4);
    // v69: o desafio é acompanhar a passagem, não atravessar a tela correndo: passos curtos, sem ir de um extremo ao outro, e um portão em cada três desliza de lado a lado
-   let g=0,gy=0,z=6.2,lado=Math.random()<0.5?-1:1;for(let i=0;i<n;i++){const v=i%3!==2,des=i%3===1;if(v){g=clamp(g+lado*rnd(LZ.dx[0],LZ.dx[1]),-(des?0.34:LZ.lim),des?0.34:LZ.lim);lado=g>0.3?-1:g<-0.3?1:Math.random()<0.65?-lado:lado}else gy=gy>0?-0.3:0.28;
-   objs.push({kind:'gate',v,x:0,y:0,z,g0:v?g:gy,am:des?LZ.des[0]+d*0.02:v?0.08+d*0.06:0.03+d*0.05,w:des?LZ.des[1]+d*0.5:1.6+d*0.8,f:rnd(0,6),h:v?LZ.h[0]-d*LZ.h[1]:0.2-d*0.03,t:0});z+=tspeed()*(LZ.t[0]-d*LZ.t[1])*(v&&i%3===0||!v?1:0.85)}},
+   const DZ=LZ.des[shipIdx]||LZ.des[1];let g=0,gy=0,z=6.2,lado=Math.random()<0.5?-1:1;for(let i=0;i<n;i++){const v=i%3!==2,des=i%3===1;if(v){g=clamp(g+lado*rnd(LZ.dx[0],LZ.dx[1]),-(des?0.34:LZ.lim),des?0.34:LZ.lim);lado=g>0.3?-1:g<-0.3?1:Math.random()<0.65?-lado:lado}else gy=gy>0?-0.3:0.28;
+   objs.push({kind:'gate',v,x:0,y:0,z,g0:v?g:gy,am:des?DZ[0]:v?0.08+d*0.06:0.03+d*0.05,w:des?DZ[1]+d*0.15:1.6+d*0.8,f:rnd(0,6),h:v?LZ.h[0]-d*LZ.h[1]:0.2-d*0.03,t:0});z+=tspeed()*(LZ.t[0]-d*LZ.t[1])*(v&&i%3===0||!v?1:0.85)}},
  sweeper(){msg={t:2.6,txt:'HÉLICES DE LASER! PASSE ENTRE AS PÁS',col:'#ff6070'};const d=Math.min(1,(fase-1)/11),n=5+Math.round(d*3);let s=Math.random()<0.5?1:-1;for(let i=0;i<n;i++){const x=(i%2?1:-1)*s*rnd(0.1,0.45),y=rnd(-0.12,0.12),z=6.5+i*tspeed()*(1.02-d*0.14),pas=fase<4?2:3,va=s*(1.3+d*0.4)*(pas>2?0.8:1);/* uma pá sempre passa por onde a nave está agora: ficar parado, até no canto, não serve */objs.push({kind:'helix',x,y,z,ang:Math.atan2((p.y-y)/0.6,p.x-x)-va*(z-ZS)/tspeed(),va,pas,len:1.7,t:0});s=-s}}});
 const gateGap=(o,dt=0)=>o.g0+o.am*Math.sin((o.t+dt)*o.w+o.f);
 // a nave em (x,y) bate neste laser quando ele chegar, daqui a dt segundos?
